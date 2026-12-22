@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ChallengePD",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SubexpDeletion.Main.pd_correct_and_time",
+    "SubexpDeletion.Main.coreAdmissible_exists"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

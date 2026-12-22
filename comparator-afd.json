@@ -1,0 +1,14 @@
+{
+  "challenge_module": "ChallengeAFD",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SubexpDeletion.Main.afd_correct_and_time",
+    "SubexpDeletion.Main.afdAdmissible_exists"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

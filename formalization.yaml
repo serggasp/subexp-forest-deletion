@@ -1,0 +1,312 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Subexponential parameterized algorithms for Pseudoforest Deletion, Almost Forest Deletion, Feedback Vertex Set and r-Path Vertex Cover"
+  description: >-
+    A Lean 4 formalisation of the correctness, success probability and running
+    time of parameterized algorithms for vertex deletion problems on
+    multigraphs, with the cited algorithms as explicit hypotheses. Pseudoforest
+    Deletion (delete at most k vertices to leave a graph in which every
+    component has at most one cycle) is solved by a randomized algorithm with
+    one-sided error in time 2^{O(k/(log k)^{1/38})} n^{O(1)}. Almost Forest
+    Deletion (delete at most k vertices so that at most l edges must still be
+    removed to obtain a forest) is solved with one-sided error in time
+    2^{O(κ/(log κ)^{1/38})} n^{O(1)} with κ = k + l. Feedback Vertex Set is
+    solved deterministically in time 2^k times the running time of the cited
+    algorithm of Wu and Wang on 4k-vertex instances, 3-Path Vertex Cover in
+    the time of the cited counting algorithm on 5k variables, and r-Path Vertex
+    Cover for every fixed r in the time of the cited d-Hitting Set algorithm.
+    Running times are stated in the query cost model of the Algolean library:
+    each cited algorithm is a query whose cost is its cited bound, polynomial
+    bookkeeping is a query of polynomial cost, and pure computation is free.
+    For each theorem the development also proves that its hypotheses can be
+    satisfied. The results are those of the manuscript "Subexponential
+    Parameterized Algorithms for Pseudoforest Deletion and Almost Forest
+    Deletion" by Serge Gaspers.
+  authors:
+    - "Serge Gaspers"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Serge Gaspers"
+
+classification:
+  arxiv: [cs.DS, cs.DM]
+  msc2020: [68Q27, 05C85, 68R10, 68W20, 68Q25, 68V20]
+
+sources:
+  - title: "Subexponential Parameterized Algorithms for Pseudoforest Deletion and Almost Forest Deletion"
+    authors:
+      - "Serge Gaspers"
+    type: paper
+    relationship: formalizes
+    note: >-
+      Manuscript, 2026. Every compared theorem formalises a result of this
+      manuscript: thm:pd, thm:afd, thm:fvs, thm:pvc (decision and search) and
+      cor:rpvc. The Lean development also formalises its supporting lemmas;
+      README.md maps paper labels to Lean declarations.
+    author_endorsement: participated
+  - title: "A Refutation of #ETH via Ring CSPs, and Its Algorithmic Consequences"
+    authors:
+      - "Serge Gaspers"
+    type: paper
+    id: "doi:10.5281/zenodo.25488230"
+    location: "https://github.com/serggasp/ring-csp"
+    relationship: background
+    note: >-
+      Cited result: counting the assignments of a sparse constraint system by
+      the values of linear forms (Corollary 49 and Proposition 69). It enters
+      the compared theorems as the hypotheses count_correct and count_cost of
+      CoreAdmissible, AFDAdmissible and PVCAdmissible. It is proved in Lean in
+      its own development, in another Lean version and cost model, which this
+      project does not import.
+    author_endorsement: participated
+  - title: "After ETH: Foundations of Subexponential Parameterized Algorithms"
+    authors:
+      - "Madhumita Kundu"
+      - "Fahad Panolan"
+      - "Saket Saurabh"
+      - "Jie Xue"
+      - "Meirav Zehavi"
+    type: paper
+    id: "arXiv:2612.03668"
+    location: "https://arxiv.org/abs/2612.03668"
+    relationship: adapts
+    note: >-
+      Cited results: the sparsification theorem (Theorem 6.1, Corollary 6.2),
+      used by Pseudoforest Deletion and Almost Forest Deletion, and the
+      deterministic d-Hitting Set algorithm (Theorem 2.2), used by r-Path
+      Vertex Cover. Their correctness and costs are hypotheses
+      (sparsify_spec, sparsify_cost, hs_correct, hs_cost). The existence of
+      the sparsifying families with the stated number and frequency is proved
+      in Lean following the measure argument of their Appendix B; this proof
+      is part of coreAdmissible_exists and afdAdmissible_exists.
+    author_endorsement: not-contacted
+  - title: "Counting Feedback Vertex Sets of All Sizes in Subexponential Time, Conditionally"
+    authors:
+      - "Mengyang Wu"
+      - "Minghao Wang"
+    type: paper
+    id: "arXiv:2611.02548"
+    location: "https://arxiv.org/abs/2611.02548"
+    relationship: background
+    note: >-
+      Cited result used by Feedback Vertex Set: an algorithm for minimum
+      feedback vertex sets avoiding a given set, with exponent gWW. It enters
+      as the hypotheses ww_correct and ww_cost of Admissible.
+    author_endorsement: not-contacted
+  - title: "On Feedback Vertex Set: New Measure and New Structures"
+    authors:
+      - "Yixin Cao"
+      - "Jianer Chen"
+      - "Yang Liu"
+    type: paper
+    location: "Algorithmica, 2015"
+    relationship: background
+    note: >-
+      Cited result used by Feedback Vertex Set: the 4k-vertex kernel for the
+      disjoint compression instances (Theorem 2.6). It enters as the
+      hypotheses ccl_no, ccl_correct and ccl_cost of Admissible.
+    author_endorsement: not-contacted
+  - title: "A 2-Approximation Algorithm for the Undirected Feedback Vertex Set Problem"
+    authors:
+      - "Vineet Bafna"
+      - "Piotr Berman"
+      - "Toshihiro Fujito"
+    type: paper
+    location: "SIAM Journal on Discrete Mathematics, 1999"
+    relationship: background
+    note: >-
+      Cited result used by Almost Forest Deletion; it enters as the
+      hypotheses approx_correct and approx_cost of AFDAdmissible.
+    author_endorsement: not-contacted
+  - title: "A 5k-vertex kernel for 3-path vertex cover"
+    authors:
+      - "Mingyu Xiao"
+      - "Shaowei Kou"
+    type: paper
+    location: "Theoretical Computer Science, 2023"
+    relationship: background
+    note: >-
+      Cited result used by 3-Path Vertex Cover; it enters as the hypotheses
+      kernel_no, kernel_some and kernel_cost of PVCAdmissible.
+    author_endorsement: not-contacted
+  - title: "A simple proof of the Isolation Lemma"
+    authors:
+      - "Noam Ta-Shma"
+    type: paper
+    location: "Electronic Colloquium on Computational Complexity, 2015"
+    relationship: background
+    note: >-
+      The isolation lemma used by Almost Forest Deletion is proved in Lean in
+      this form (Proved.isolationLemma_holds); it is not a hypothesis.
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://github.com/Shreyas4991/Algolean"
+    relationship: builds-on
+    note: >-
+      Running times are stated in Algolean's query model (Prog, Model,
+      Prog.eval, Prog.time) at commit 990b18bd7346a99f953bca33525516258b839401.
+      The Challenge files repeat the Algolean definitions they need verbatim.
+  - id: "https://github.com/serggasp/ring-csp"
+    relationship: other
+    note: >-
+      Lean development of the Ring CSP counting algorithm, in another Lean
+      version and cost model. This project states that result as a
+      hypothesis and does not import it.
+
+status:
+  scope: >-
+    Formalised and compared: thm:pd, thm:afd, thm:fvs, thm:pvc (decision and
+    search) and cor:rpvc, each with correctness, success probability (for the
+    randomized algorithms) and running time, and for each the existence of a
+    query model satisfying its hypotheses. Cited algorithms are hypotheses,
+    not axioms: the Ring CSP counting algorithm, the sparsification theorem
+    and the d-Hitting Set algorithm of Kundu et al., the algorithm of Wu and
+    Wang, the kernels of Cao, Chen and Liu and of Xiao and Kou, and the
+    2-approximation of Bafna, Berman and Fujito. Not formalised: polynomial
+    space (the cost model measures time only); the polynomial running time
+    of the marking, shortening and family constructions and of building the
+    formulas, whose outputs are chosen by Classical.epsilon among the outputs
+    meeting their specifications and whose cost is charged as polynomial
+    step queries; Proposition prop:cover of the manuscript (a barrier for
+    local encodings).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.5", "Claude Fable 5.2", "Claude Sonnet 5.5", "Claude Haiku 5.5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Formal statements were written by Claude agents and reviewed before
+        any proof was attempted; proofs were written by Claude agents in
+        Claude Code sessions and by a proof-search loop (lean/scripts/prover_loop.py
+        in serggasp/randomized-mc) calling Claude Haiku first and Claude Opus as
+        a fallback, each candidate checked by the Lean compiler and an axiom
+        check.
+      cost:
+        wall_time: "about four weeks, November to December 2026"
+        spend_usd: "subscription-based"
+        hardware: "local machine (Mac) and cloud containers"
+      prompting_notes: "n/a"
+    - method: agent
+      models: ["pythagoras-prover:4b"]
+      framework: "ollama"
+      tool_setup: >-
+        Used in the first runs of the same proof-search loop; two accepted
+        proofs come from it (Proofs/TrialSize.lean and
+        Proofs/ShorteningCount.lean, as their headers say).
+      cost:
+        wall_time: "a few hours"
+        spend_usd: "0"
+        hardware: "local machine (Mac)"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    The manuscript and the formalisation were generated by Claude in a
+    research project directed by Serge Gaspers, who gave feedback and asked
+    for changes, and reviewed and approved the formal statements. Each formal
+    statement was also compared with the manuscript by an independent AI
+    agent. Proofs are checked by Lean. For this submission the development
+    was ported to Lean's module system, the definitions used by the compared
+    theorems were gathered in SubexpDeletion/Defs.lean, and the compared
+    theorems were restated in SubexpDeletion/Main.lean (see fidelity).
+
+fidelity:
+  divergences: >-
+    The compared theorems in SubexpDeletion/Main.lean follow the reviewed
+    statements of the development (namespace SubexpDeletion.Proved) with
+    three changes, each proved equivalent or stronger in Main.lean: a match
+    on the algorithm's output is written as implications (for an output
+    "some S" and, for the deterministic algorithms, for "none"); the
+    Almost Forest Deletion theorem drops the hypothesis IsolationLemma, which
+    the development proves; and the theorems are in namespace
+    SubexpDeletion.Main. Four proofs of index bounds inside definitions
+    (subdivide, project, IsRPath) were changed from omega to term proofs, so
+    that the definitions do not depend on module-private auxiliary lemmas;
+    the definitions compute the same values. Running times are in the query
+    model described in scope, not in a Turing machine or RAM model. The
+    constructions of the marking, shortening and family lemmas are specified
+    rather than implemented, as described in scope.
+
+review:
+  status: "author-verified statements; agent-reviewed"
+  reviewers:
+    - "Serge Gaspers (formal statements)"
+    - "independent Claude Opus agents (back-translation of every formal statement and comparison with the manuscript)"
+  notes: >-
+    Before proof search, every formal statement was back-translated and
+    compared with the manuscript by an independent Claude Opus agent, and the
+    statements were approved by Serge Gaspers. The proofs are checked by the
+    Lean kernel; Comparator replays them through Lean's kernel, NanoDa and
+    con-ron. The restated theorems of SubexpDeletion/Main.lean are new in
+    this repository and are reviewed by the author before submission.
+
+alignment:
+  namespace: "SubexpDeletion.Main"
+  statements:
+    - source: "Theorem thm:pd"
+      lean: "SubexpDeletion.Main.pd_correct_and_time"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-pd.json against ChallengePD."
+    - source: "Hypotheses of thm:pd can be met"
+      lean: "SubexpDeletion.Main.coreAdmissible_exists"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Includes the existence of the sparsifying families (Kundu et al., Appendix B)."
+    - source: "Theorem thm:afd"
+      lean: "SubexpDeletion.Main.afd_correct_and_time"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-afd.json against ChallengeAFD."
+    - source: "Hypotheses of thm:afd can be met"
+      lean: "SubexpDeletion.Main.afdAdmissible_exists"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-afd.json."
+    - source: "Corollary thm:fvs"
+      lean: "SubexpDeletion.Main.fvs_correct_and_time"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-fvs-pvc.json against ChallengeFVSPVC. Polynomial space is not formalised."
+    - source: "Hypotheses of thm:fvs can be met"
+      lean: "SubexpDeletion.Main.admissible_exists"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-fvs-pvc.json."
+    - source: "Theorem thm:pvc (decision)"
+      lean: "SubexpDeletion.Main.pvc_correct_and_time"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-fvs-pvc.json. Polynomial space is not formalised."
+    - source: "Theorem thm:pvc (search, by self-reduction)"
+      lean: "SubexpDeletion.Main.pvcSearch_correct_and_time"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-fvs-pvc.json."
+    - source: "Hypotheses of thm:pvc can be met"
+      lean: "SubexpDeletion.Main.pvcAdmissible_exists"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-fvs-pvc.json."
+    - source: "Corollary cor:rpvc"
+      lean: "SubexpDeletion.Main.rpvc_correct_and_time"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-fvs-pvc.json."
+    - source: "Hypotheses of cor:rpvc can be met"
+      lean: "SubexpDeletion.Main.rpvcAdmissible_exists"
+      module: "SubexpDeletion.Main"
+      status: proved
+      note: "Compared by comparator-fvs-pvc.json."
+
+acknowledgements: >-
+  Built on Mathlib, CSLib and Algolean (Shreyas Srinivas, Ethan Ermovick,
+  Tanner Duve, Bashar Hamade, Johannes Tantow, Samuel Schlesinger). Partially
+  funded by the Australian Government through the Australian Research Council
+  (project DP210103849).

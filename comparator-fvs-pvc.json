@@ -1,0 +1,19 @@
+{
+  "challenge_module": "ChallengeFVSPVC",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SubexpDeletion.Main.fvs_correct_and_time",
+    "SubexpDeletion.Main.admissible_exists",
+    "SubexpDeletion.Main.pvc_correct_and_time",
+    "SubexpDeletion.Main.pvcSearch_correct_and_time",
+    "SubexpDeletion.Main.pvcAdmissible_exists",
+    "SubexpDeletion.Main.rpvc_correct_and_time",
+    "SubexpDeletion.Main.rpvcAdmissible_exists"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

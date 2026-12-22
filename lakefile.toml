@@ -1,0 +1,37 @@
+name = "SubexpDeletion"
+version = "0.1.0"
+defaultTargets = ["SubexpDeletion", "SubexpDeletionChecked", "ChallengePD", "ChallengeAFD", "ChallengeFVSPVC", "Solution"]
+
+# Algolean (query-combinator cost model, https://github.com/Shreyas4991/Algolean),
+# pinned to a commit; it brings Cslib v4.35.0 and Mathlib v4.35.0.
+[[require]]
+name = "Algolean"
+git = "https://github.com/Shreyas4991/Algolean"
+rev = "990b18bd7346a99f953bca33525516258b839401"
+
+# Definitions and formal statements (proofs `sorry`), one file per paper result.
+[[lean_lib]]
+name = "SubexpDeletion"
+
+# Every accepted proof. Kept apart from SubexpDeletion.Statements, whose theorem
+# names some Proofs/ files reuse.
+[[lean_lib]]
+name = "SubexpDeletionChecked"
+roots = ["SubexpDeletionChecked"]
+
+# Statement files, one per Palomar entry (comparator-*.json). They import only Mathlib and CSLib.
+[[lean_lib]]
+name = "ChallengePD"
+roots = ["ChallengePD"]
+
+[[lean_lib]]
+name = "ChallengeAFD"
+roots = ["ChallengeAFD"]
+
+[[lean_lib]]
+name = "ChallengeFVSPVC"
+roots = ["ChallengeFVSPVC"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
