@@ -101,10 +101,12 @@ jobs:
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           build: false
-      - name: Add swap space for doc-gen4
-        # doc-gen4 over Mathlib, Cslib and Algolean exhausts the runner's
-        # memory; without swap, process spawns fail with ENOMEM.
+      - name: Allow doc-gen4 to spawn git from a large Lake process
+        # By the time doc-gen4 asks git for each package's source URL, the
+        # Lake process holds the doc data of Mathlib, Cslib and Algolean, and
+        # the kernel's default overcommit check refuses the fork (ENOMEM).
         run: |
+          sudo sysctl -w vm.overcommit_memory=1
           sudo swapoff -a || true
           sudo rm -f /swapfile /mnt/swapfile
           sudo fallocate -l 12G /mnt/swapfile
