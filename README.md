@@ -79,7 +79,7 @@ The cited algorithms are not axioms. Each compared theorem takes a query model
 
 * `CoreAdmissible` (Pseudoforest Deletion): the counting algorithm for sparse
   constraint systems by linear forms from the Ring CSP paper (Gaspers,
-  doi:10.5281/zenodo.25488230), and the sparsification theorem of Kundu,
+  arXiv:2612.34699), and the sparsification theorem of Kundu,
   Panolan, Saurabh, Xue and Zehavi (arXiv:2612.03668, Theorem 6.1 and
   Corollary 6.2), each correct and within its cited cost, and a polynomial
   `step`;

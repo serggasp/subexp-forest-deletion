@@ -50,8 +50,8 @@ sources:
     authors:
       - "Serge Gaspers"
     type: paper
-    id: "doi:10.5281/zenodo.25488230"
-    location: "https://github.com/serggasp/ring-csp"
+    id: "arXiv:2612.34699"
+    location: "https://arxiv.org/abs/2612.34699"
     relationship: background
     note: >-
       Cited result: counting the assignments of a sparse constraint system by
