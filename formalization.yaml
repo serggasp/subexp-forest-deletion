@@ -39,9 +39,11 @@ sources:
     authors:
       - "Serge Gaspers"
     type: paper
+    location: "paper/main.pdf in this repository (LaTeX source paper/main.tex)"
     relationship: formalizes
     note: >-
-      Manuscript, 2026. Every compared theorem formalises a result of this
+      Manuscript, 2026, included in this repository at the submitted commit.
+      Every compared theorem formalises a result of this
       manuscript: thm:pd, thm:afd, thm:fvs, thm:pvc (decision and search) and
       cor:rpvc. The Lean development also formalises its supporting lemmas;
       README.md maps paper labels to Lean declarations.

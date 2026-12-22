@@ -2,7 +2,9 @@
 
 This repository is a Lean 4 formalisation of the algorithmic results of the
 manuscript *Subexponential Parameterized Algorithms for Pseudoforest Deletion
-and Almost Forest Deletion* by Serge Gaspers. It is laid out for
+and Almost Forest Deletion* by Serge Gaspers, which is included in
+[`paper/`](paper/) (`main.pdf`, with its LaTeX source `main.tex` and
+`references.bib`). It is laid out for
 [Palomar](https://palomar-registry.org/) following the official
 [PalomarTemplate](https://github.com/PalomarRegistry/PalomarTemplate), as
 three entries, one per Comparator configuration:
@@ -135,6 +137,8 @@ in Ta-Shma's form), not assumed.
   `Subdivide`, `Compress`, `Cost`, `CnfBasic`, `PvcEncode` and `PvcMain`.
   The proved results are in namespaces `Proved`; the table below maps the
   paper's labels to them.
+* `paper/`: the manuscript (PDF and LaTeX source). Build it with
+  `latexmk -pdf main.tex`.
 * `comparator-*.json`, `formalization.yaml`, `LICENSE` (Apache-2.0),
   `scripts/` and `docbuild/`, as in the template.
 
