@@ -101,6 +101,19 @@ jobs:
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           build: false
+      - name: Allow doc-gen4 to spawn git from a large Lake process
+        # By the time doc-gen4 asks git for each package's source URL, the
+        # Lake process holds the doc data of Mathlib, Cslib and Algolean, and
+        # the kernel's default overcommit check refuses the fork (ENOMEM).
+        run: |
+          sudo sysctl -w vm.overcommit_memory=1
+          sudo swapoff -a || true
+          sudo rm -f /swapfile /mnt/swapfile
+          sudo fallocate -l 12G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
       - name: Build doc-gen4 output
         working-directory: docbuild
         env:

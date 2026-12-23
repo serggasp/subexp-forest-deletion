@@ -1,0 +1,1037 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{todonotes}
+\newcommand{\sg}[1]{%
+\todo[inline,color=blue!15,linecolor=blue!70!black,textcolor=black]{\textbf{SG:} #1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\att}{\operatorname{att}}
+\newcommand{\mult}{\operatorname{mult}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\Ostar}{O^{*}}
+
+\title{Subexponential Parameterized Algorithms for Pseudoforest
+Deletion and Almost Forest Deletion}
+\author{Serge Gaspers}
+\date{UNSW Sydney, Australia}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  Sparse Ring CSPs on $n$ Boolean variables, which count satisfying
+  assignments by the values of linear forms, can now be evaluated in time
+  $2^{O(n/\sqrt{\log n})}$. Hence a vertex deletion problem is solvable
+  in time $2^{o(k)}$ times a polynomial as soon as its instances can be
+  compressed to $O(k)$ vertices and membership in its target class can be
+  certified by local constraints on linearly many variables. Kundu, Panolan, Saurabh, Xue and Zehavi
+  did this for $d$-Hitting Set and, with randomization, for Feedback
+  Vertex Set, and left Pseudoforest Deletion open. We give a randomized
+  algorithm for Pseudoforest Deletion with one-sided error running in time
+  $2^{O(k/(\log k)^{1/38})}$ times a polynomial, using that pseudoforests
+  are exactly the graphs with an orientation of out-degree at most one.
+  For Almost Forest Deletion, which asks for a forest after deleting $k$
+  vertices and $\ell$ edges, we obtain randomized time
+  $2^{O(\kappa/(\log\kappa)^{1/38})}$ times a polynomial, with
+  $\kappa=k+\ell$, by shifting the counting equation of Cut\&Count by the
+  excess of the remaining graph. Solution sizes, this equation and
+  isolating weights are exponents of indeterminates in a Ring CSP, so no
+  counters are needed. Combining a $4k$-vertex kernel for the compression
+  instances with Wu and Wang's counting algorithm solves Feedback Vertex
+  Set deterministically in polynomial space and time $2^{k+o(k)}$ times a
+  polynomial, improving the deterministic record $3.460^{k}$. 3-Path Vertex
+  Cover is solvable deterministically with the exponent of the SAT
+  algorithm. Finally, local encodings of the kind that work for
+  pseudoforests cannot work for $r$-Pseudoforest Deletion with $r\ge2$,
+  Cactus Vertex Deletion or Even Cycle Transversal. A formalisation in Lean~4 is
+  described in \cref{sec:lean}.
+\end{abstract}
+
+\section{Introduction}
+
+In October 2026 two preprints showed that the satisfying assignments of
+a $d$-CNF formula with $n$ variables can be counted in time
+$2^{O(n\log\log n/\sqrt{\log n})}$ times a polynomial
+\cite{OpenAI2026eth,Anthropic2026eth}, so the Exponential Time
+Hypothesis fails. The Ring CSP algorithms of \cite{Gaspers2026ringcsp}
+extend this to constraints with values in any commutative ring: over
+truncated polynomial rings, a sum over the satisfying assignments of
+sparse Boolean constraints can be split by the values of linear forms,
+which become exponents of indeterminates, at no extra variables
+(\cref{thm:ringcsp}). Our algorithms use this as their only counting
+tool. A parameterized problem needs more, because the number of vertices
+is not bounded by the parameter $k$. Kundu, Panolan, Saurabh, Xue and Zehavi
+\cite{Kundu2026aftereth} developed tools for this: a
+solution-preserving sparsification of set families of bounded rank,
+which gives $d$-Hitting Set in deterministic time $2^{o(k)}|I|^{O(1)}$,
+and, combined with random sampling and tree reductions, a randomized
+algorithm for Feedback Vertex Set in time $2^{o(k)}|I|^{O(1)}$, whose
+proof they defer to a companion paper. They leave Pseudoforest Deletion
+open \cite[Section~13]{Kundu2026aftereth}. We solve it and treat three
+further problems; our algorithms follow their outline for Feedback
+Vertex Set, and we prove every step we use. Tsur \cite{Tsur2026hfree} uses their randomized Feedback Vertex Set
+algorithm for deletion to $\mathcal H$-free forests.
+
+\paragraph{Problems and previous bounds.} Write $O^{*}(f(k))$ for
+$f(k)|I|^{O(1)}$, where $|I|$ is the length of the input. A
+\emph{pseudoforest} is a multigraph in which every component has at most
+one cycle. \emph{Pseudoforest Deletion} asks for at most $k$ vertices
+whose removal leaves a pseudoforest; the best previous bounds were
+deterministic $O^{*}(3^{k})$ \cite{BodlaenderOO18} and randomized
+$O^{*}(2.85^{k})$ \cite{GowdaLPPS24}. \emph{Almost Forest Deletion} asks
+for at most $k$ vertices whose removal leaves a graph that becomes a
+forest after removing at most $\ell$ edges \cite{RaiS18,LinFWCFL18}; the
+best previous bound is randomized
+$O^{*}(\min\{2.85^{k}8.54^{\ell},2.7^{k}36.61^{\ell},3^{k}1.78^{\ell}\})$
+\cite{GowdaLPPS24}. The deterministic record for Feedback Vertex Set is
+$O^{*}(3.460^{k})$ \cite{IwataK21}. \emph{$r$-Path Vertex Cover} asks for
+at most $k$ vertices meeting every path on $r$ vertices; for $r=3$ the
+best branching algorithm runs in time $O^{*}(1.713^{k})$ \cite{Tsur19},
+and there is a kernel with $5k$ vertices \cite{XiaoK23}.
+
+\paragraph{Results.} Write $\lambda(n)=\log\log n/\sqrt{\log n}$.
+
+\begin{theorem}[\cref{thm:pd}]\label{thm:intro-pd}
+  Pseudoforest Deletion has a randomized algorithm with one-sided error
+  that runs in time $O^{*}(2^{O(k/(\log k)^{1/38})})$ on multigraphs.
+\end{theorem}
+
+\begin{theorem}[\cref{thm:afd}]\label{thm:intro-afd}
+  Almost Forest Deletion has a randomized algorithm with one-sided error
+  that runs in time $O^{*}(2^{O(\kappa/(\log\kappa)^{1/38})})$, where
+  $\kappa=k+\ell$.
+\end{theorem}
+
+\begin{corollary}[\cref{thm:fvs}]\label[corollary]{thm:intro-fvs}
+  Feedback Vertex Set can be solved deterministically in polynomial space
+  and time $O^{*}(2^{k+O(k\lambda(k)\log\log k)})$.
+\end{corollary}
+
+\begin{theorem}[\cref{thm:pvc,cor:rpvc}]\label{thm:intro-pvc}
+  $3$-Path Vertex Cover can be solved deterministically in polynomial
+  space and time $O^{*}(2^{O(k\lambda(k))})$. For every fixed $r$,
+  $r$-Path Vertex Cover can be solved deterministically in time
+  $O^{*}(2^{O_r(k\lambda(k)\log\log k)})$.
+\end{theorem}
+
+The exponent of \cref{thm:intro-pd,thm:intro-afd} is that of the Feedback
+Vertex Set algorithm of Kundu et al.\
+\cite[Theorem~1.6]{Kundu2026aftereth} without its factor
+$(\log\log k)^{3/19}$. In the first part of \cref{thm:intro-pvc} the
+exponent equals that of the SAT algorithm, which Kundu et al.\ ask to
+reach for $d$-Hitting Set \cite[Section~13]{Kundu2026aftereth}; the
+second part follows from their $d$-Hitting Set algorithm.
+
+\paragraph{Route of the proofs.} For Pseudoforest Deletion and Almost
+Forest Deletion we compute a small modulator; mark disjoint connected
+pieces with many edges to it; sample one such edge, whose end in the
+modulator lies in the solution with probability $1-O(1/q)$ for a
+trade-off parameter $q$; shorten long paths; encode the remaining
+choices as a rank-three hitting-set family and sparsify it; and solve
+each branch by one evaluation of a Ring CSP on $O(kq^{18})$ Boolean
+variables, in which the solution size, the Cut\&Count equation and
+isolating weights are exponents. Three steps are new.
+\begin{itemize}[nosep]
+  \item The hitting-set family has a new kind of set for an outside
+    component with a cycle that hangs from the modulator by one edge
+    (\cref{lem:family}).
+  \item Pseudoforests are the multigraphs with an orientation of
+    out-degree at most one (\cref{lem:orientation}), which local
+    constraints check without parity or isolation (\cref{lem:pd-cnf}).
+  \item For Almost Forest Deletion we use a forest modulator, keep the
+    excess exactly through shortening and restoration, and shift the
+    Cut\&Count equation by the excess (\cref{lem:afd-count}).
+\end{itemize}
+For Feedback Vertex Set, iterative compression leaves $2^{k+1}$
+instances of Disjoint Feedback Vertex Set, each with a kernel of $4k$
+vertices \cite{CaoCL15} that Wu and Wang's algorithm \cite{Wu2026fvscount}
+solves in time $2^{o(k)}n^{O(1)}$. The same pipeline compresses
+$r$-Pseudoforest Deletion with $r\ge2$, Cactus Vertex Deletion and Even
+Cycle Transversal, but these classes have no local encoding of the kind
+we use (\cref{sec:barrier}).
+
+\section{Preliminaries and cited results}\label{sec:prelim}
+
+Graphs are finite, undirected multigraphs; loops and parallel edges are
+counted with multiplicity, and a loop adds 2 to the degree. $|I|$ is the
+length of an encoding listing every edge occurrence, and $n=|V(G)|$.
+For disjoint $X,Y\subseteq V(H)$, $E_H(X,Y)$ is the multiset of edges
+with one end in each, and $c(H)$ is the number of components. The
+\emph{excess} of $H$ is $\ex(H)=|E(H)|-|V(H)|+c(H)$: the least number of
+edges whose removal leaves a forest. It is additive over components.
+For $r\ge0$ let $\Pi_r$ be the class of multigraphs all of whose
+components have excess at most $r$; $\Pi_0$ is the forests and $\Pi_1$
+the pseudoforests. For a class $\Pi$, \emph{$\Pi$-Deletion} asks for
+$S\subseteq V(G)$ with $|S|\le k$ and $G-S\in\Pi$; we call $S$ a
+\emph{solution}. \emph{Almost Forest Deletion} asks for $S$ with
+$|S|\le k$ and $\ex(G-S)\le\ell$.
+
+We use the following elementary facts.
+\begin{enumerate}[label=(F\arabic*),nosep]
+  \item\label{f:del} Deleting an edge or a vertex does not increase the
+    excess, and $\Pi_r$ is closed under deleting edges and vertices.
+  \item\label{f:keep} Contracting a non-loop edge (keeping the loops and
+    parallel edges that arise), subdividing an edge, adding a vertex of
+    degree at most one, and adding a component that is a tree keep the
+    excess of every component; adding a component in $\Pi_r$ keeps
+    membership in $\Pi_r$.
+  \item\label{f:count} If $K\in\Pi_r$ then $|E(K)|\le|V(K)|+(r-1)c(K)$;
+    for every $K$, $|E(K)|=|V(K)|-c(K)+\ex(K)$.
+\end{enumerate}
+
+\paragraph{Satisfiability and Ring CSPs.}
+
+\begin{theorem}[\cite{OpenAI2026eth,Anthropic2026eth}]\label{thm:sat}
+  For every fixed $d$ there is a deterministic polynomial-space algorithm
+  that counts the satisfying assignments of a $d$-CNF formula with $n$
+  variables and $m$ clauses in time $(n+m)^{O(1)}2^{O(n\log\log
+  n/\sqrt{\log n})}$.
+\end{theorem}
+
+We use \cref{thm:sat} only through the $d$-Hitting Set algorithm of
+\cref{cor:rpvc}; our own algorithms count with Ring CSPs. For Boolean variables
+$x_1,\dots,x_n$, a set $\Gamma$ of constraints on them, an integer
+$b\ge1$ and coefficients $a_{j,i}\in\{0,\dots,W\}$ with $j\in[b]$ and
+$i\in[n]$, let $N_v(\Gamma)$, for $v\in\{0,\dots,nW\}^{b}$, be the number
+of assignments that satisfy every constraint of $\Gamma$ and have
+$\sum_ia_{j,i}x_i=v_j$ for every $j\in[b]$. An \emph{at-most-one
+constraint} on literals $y_1,\dots,y_a$, which may repeat, is satisfied
+when at most one of them is true.
+
+\begin{theorem}[\cite{Gaspers2026ringcsp}]\label{thm:ringcsp}
+  Let $b\ge1$ and $A\ge1$ be fixed integers. All numbers $N_v(\Gamma)$ can
+  be computed deterministically
+  \begin{enumerate}[label=(\alph*),nosep]
+    \item\label{it:rc-cnf} in polynomial space and time
+      $2^{O(n\log\log n/\sqrt{\log n})}(m+nW)^{O(1)}$ if $\Gamma$ is a 3-CNF
+      formula with $m$ clauses;
+    \item\label{it:rc-sparse} in time $2^{O(n/\sqrt{\log(2+n)})}(nW)^{O(1)}$
+      if every constraint of $\Gamma$ is a clause or an at-most-one
+      constraint, and $\Gamma$ has at most $An$ literal occurrences.
+  \end{enumerate}
+\end{theorem}
+
+Part~\ref{it:rc-cnf} is \cite[Corollary~49(a) and
+Proposition~69(b)]{Gaspers2026ringcsp}. Part~\ref{it:rc-sparse} is
+\cite[Corollary~49(b)]{Gaspers2026ringcsp}, whose proof also covers
+at-most-one constraints, since they too have bond dimension~$2$
+\cite[Remark~39]{Gaspers2026ringcsp}.
+For the running-time calculations, write $s(n)=\sqrt{\log_2(n+2)}$. The
+algorithms of \cref{sec:pd,sec:afd} use \cref{thm:ringcsp}\ref{it:rc-sparse} with $b\le3$ and an
+absolute $A$, so a single algorithm with a single absolute constant $c$
+computes all numbers $N_v(\Gamma)$ in time $2^{cn/s(n)}(nW)^{c}$, and
+$n/s(n)$ is non-decreasing in $n$. If $\Gamma$ is satisfiable, a
+satisfying assignment with a given value of $v$ is found by fixing the
+variables one at a time by unit clauses and keeping a restriction whose
+count is non-zero, with $n$ further calls on instances with at most
+$(A+1)n$ literal occurrences.
+
+\paragraph{Feedback vertex sets.}
+
+\begin{theorem}[{\cite[Theorem 1]{Wu2026fvscount}}]\label{thm:wuwang}
+  Given a simple graph on $n$ vertices and a set $P$ of vertices that must
+  be retained, a minimum feedback vertex set disjoint from $P$ can be
+  found deterministically in polynomial space and time
+  $\poly(n)\,2^{O(g(n))}$, where $g(n)=n(\log\log n)^{2}/\sqrt{\log n}$.
+\end{theorem}
+
+\paragraph{Sparsification.} We use the sparsification of Kundu et al.,
+which adapts that of Lokshtanov, Saurabh and Xue \cite{LokshtanovSX26},
+for rank three. Its frequency bound is
+$T_3(\varepsilon)=1+((6/\varepsilon)^{4}+(6/\varepsilon)^{8})/12\le(6/\varepsilon)^{8}$,
+since $6/\varepsilon\ge24$ \cite[Corollary~6.2]{Kundu2026aftereth}.
+
+\begin{theorem}[{\cite[Theorem~6.1 and Corollary~6.2]{Kundu2026aftereth}}]\label{thm:sparsify}
+  There is a deterministic algorithm that, given a family $\cF$ of sets of
+  size at most three over a ground set $U$, an integer $h\ge0$ and
+  $\varepsilon=2^{-j}$ with an integer $j\ge2$, outputs at most
+  $2^{\varepsilon h}$ families $\cF_1,\cF_2,\dots$ over $U$ in time
+  $2^{\varepsilon h}(|\cF|+|U|+\log h+j)^{O(1)}$, where the exponent does
+  not depend on $\varepsilon$, such that
+  \begin{enumerate}[label=(S\arabic*),nosep]
+    \item\label{s:freq} every $\cF_i$ has sets of size at most three, and
+      every element of $U$ lies in at most $\Delta(\varepsilon)\le
+      (6/\varepsilon)^{8}$ sets of $\cF_i$;
+    \item\label{s:keep} every $X\subseteq U$ with $|X|\le h$ that meets every set of
+      $\cF$ meets every set of some $\cF_i$;
+    \item\label{s:sound} every $X\subseteq U$, of any size, that meets every
+      set of some $\cF_i$ meets every set of $\cF$;
+    \item\label{s:sub} every set of every $\cF_i$ is a subset of a set of $\cF$.
+  \end{enumerate}
+\end{theorem}
+
+\paragraph{Iterative compression.} We use iterative compression
+\cite{ReedSV04,GuoGHNW06} in the following form; see
+\cite[Section 4.3]{CyganFKLMPPS15}.
+
+\begin{lemma}\label[lemma]{lem:itercomp}
+  Let $\Pi$ contain the empty graph and be closed under induced subgraphs,
+  with membership decidable
+  in polynomial time. Suppose a randomized procedure, given $G$ and
+  $A_0\subseteq V(G)$ with $|A_0|=k+1$ and $G-A_0\in\Pi$, outputs either
+  a solution of size at most $k$ or NO, and outputs a solution with
+  probability at least $1-1/(3n)$ whenever one exists. Then $\Pi$-Deletion
+  is solved by at most $n$ calls to the procedure and polynomial work,
+  with answer NO on every no-instance and a solution with probability at
+  least $2/3$ on every yes-instance. If the procedure is deterministic
+  and correct, so is the algorithm.
+\end{lemma}
+
+\begin{proof}
+  Order the vertices $v_1,\dots,v_n$ and let $G_i=G[\{v_1,\dots,v_i\}]$.
+  If $k\ge n$, output $V(G)$. Start with $S_k=V(G_k)$. Given a solution
+  $S_i$ of $G_i$, put $A_0=S_i\cup\{v_{i+1}\}$, so $G_{i+1}-A_0=G_i-S_i\in
+  \Pi$. If $|A_0|\le k$, let $S_{i+1}=A_0$; otherwise call the procedure
+  on $(G_{i+1},A_0)$ and stop with NO if it answers NO. Every $S_i$ is a
+  solution of $G_i$, so the answer on a no-instance is NO. If $G$ has a
+  solution $S$, then $S\cap V(G_{i})$ is a solution of $G_{i}$, so each of the
+  fewer than $n$ calls is on a yes-instance and fails with probability at
+  most $1/(3n)$.
+\end{proof}
+
+\section{Deterministic Feedback Vertex Set}\label{sec:fvs}
+
+An instance of \emph{Disjoint Feedback Vertex Set} is $(G,X,k')$ where
+$G$ is a simple graph, $X\subseteq V(G)$ is a set of undeletable
+vertices and $V(G)\setminus X$ induces a forest. A solution is a set
+$S\subseteq V(G)\setminus X$ with $|S|\le k'$ such that $G-S$ is a
+forest.
+
+\begin{theorem}[{\cite[Theorem~2.6]{CaoCL15}}]\label{thm:ccl}
+  There is a polynomial-time algorithm that, given an instance $(G,X,k')$
+  of Disjoint Feedback Vertex Set with $k'\ge1$ and $|X|=k'+1$, either correctly
+  reports that it has no solution or produces an equivalent instance
+  $(G',X,k'')$ with $k''\le k'$ in which $G'$ is simple and has at most
+  $4k''$ vertices.
+\end{theorem}
+
+The reduction rules of the kernel delete vertices, put vertices into
+the solution or smoothen vertices of degree two outside $X$, so a
+solution of the kernel lifts to one of the original instance in
+polynomial time.
+
+\begin{corollary}\label[corollary]{thm:fvs}
+  Feedback Vertex Set can be solved deterministically in polynomial space
+  and time $2^{k}\cdot2^{O(g(k))}|I|^{O(1)}$ with
+  $g(k)=k(\log\log k)^{2}/\sqrt{\log k}$.
+\end{corollary}
+
+\begin{proof}
+  Loops force their vertices into the solution, and subdividing all
+  but one edge of each parallel class changes neither the solutions'
+  sizes nor $k$, so we may assume $G$ is simple.
+  Apply \cref{lem:itercomp} with a deterministic compression step. Given
+  a feedback vertex set $A_0$ of size $k+1$, for every $Y\subseteq A_0$
+  with $|Y|\le k$, the instance $(G-Y,A_0\setminus Y,k-|Y|)$ of Disjoint
+  Feedback Vertex Set has $|A_0\setminus Y|=k-|Y|+1$. If $|Y|=k$, its
+  only possible solution is $\emptyset$: return $Y$ if $G-Y$ is a forest,
+  and go to the next guess otherwise. If $|Y|<k$, reduce the instance by
+  \cref{thm:ccl}; if this reports no solution, go to the next guess.
+  Otherwise call \cref{thm:wuwang} on the kernel with the
+  vertices of $A_0\setminus Y$ pinned as retained, to find a minimum
+  solution of the kernel. If its size is at most $k''$, lift it to a
+  solution $S'$ of $(G-Y,A_0\setminus Y,k-|Y|)$ and return $S'\cup Y$. A
+  solution $S$ with $|S|\le k$ is found for $Y=S\cap A_0$. The kernel has
+  at most $4k$ vertices, so each call takes $2^{O(g(k))}|I|^{O(1)}$ time,
+  and there are at most $2^{k+1}$ guesses per compression.
+\end{proof}
+
+\section{Pseudoforest Deletion}\label{sec:pd}
+
+The algorithm is a compression step for \cref{lem:itercomp}: given a
+set $A_0$ of $k+1$ vertices with $G-A_0\in\Pi_1$, it either finds a
+solution or reduces the instance to few small ones. A randomized
+structural trial (\cref{prop:pd-trial}) first moves vertices of an
+unknown solution $S_0$ from $A_0$ into a set $D$. As long as many
+disjoint connected pieces of the pseudoforest send at least $q$ edges
+each into $A_0$ (\cref{lem:marking}), an attachment edge chosen at
+random has its end in $A_0$ inside $S_0$ with probability at least
+$1-3/q$ (\cref{lem:sampling}). When the trial stops, a set $B$ of
+$O(kq)$ vertices remains such that each component of the rest is a
+pseudoforest with at most $2q+2$ edges to $B$. Shortening
+(\cref{lem:shortening}) bounds the size of each such component in
+terms of $q$. How a solution meets $B$ and the components is then
+recorded by a family of sets of size at most three (\cref{lem:family}),
+and its solution-preserving sparsification (\cref{thm:sparsify}) gives
+$2^{O(k/q)}$ branches, each with $O(kq^{18})$ vertices and edges. Each
+branch is decided by one count of \cref{thm:ringcsp}, applied to the
+orientation encoding of \cref{lem:pd-cnf}.
+
+Throughout this section $q\ge32$ is a power of two, which trades the
+probability of a sampling step against the size of the final instances.
+Marking and shortening are stated for $\Pi_r$ with any $r\ge0$, and the
+hitting-set family for $\Pi_r$ with $r\ge1$ and for forests; we use
+$r=1$ here and forests in \cref{sec:afd}.
+
+\subsection{Marking}
+
+Let $H$ be a multigraph, $A\subseteq V(H)$ and $F=H-A\in\Pi_r$. For
+$X\subseteq V(F)$ let $\att(X)=|E_H(X,A)|$.
+
+\begin{lemma}[marking]\label[lemma]{lem:marking}
+  In polynomial time, with an exponent independent of $q$, one can compute
+  pairwise disjoint sets $W_1,\dots,W_m\subseteq V(F)$ and a set $Z\subseteq
+  V(F)$ such that (i)~each $F[W_i]$ is connected and $\att(W_i)\ge q$;
+  (ii)~$|Z|\le2m$; and (iii)~every component $T$ of $F-Z$ has
+  $\att(T)\le(r+1)(q-1)$ and $|E_F(T,Z)|\le2r+2$.
+\end{lemma}
+
+\begin{proof}
+  Let $F_0$ be a spanning forest of $F$ with rooted trees; the other
+  edges of $F$ are \emph{extra}, and a component $C$ of $F$ has
+  $\ex(C)\le r$ of them. Process the vertices in order of non-increasing
+  depth with $Z_0=\emptyset$. When $v$ is processed, let $C(v)$ be the
+  set of vertices reached from $v$ by descending in $F_0$ through
+  vertices not in $Z_0$; if $\att(C(v))\ge q$, record $C(v)$ as a witness
+  and add $v$ to $Z_0$. The witnesses are connected, and disjoint: if
+  $v'$ is a proper ancestor of $v$, then $v\in Z_0$ when $v'$ is
+  processed, so the witness of $v'$ avoids the subtree of $v$. A
+  component $K$ of $F_0-Z_0$ with top vertex $t$ equals $C(t)$ at the
+  time $t$ was processed, and $t\notin Z_0$, so $\att(K)\le q-1$.
+
+  Let $Z$ be the closure of $Z_0$ under least common ancestors in each
+  tree; it adds fewer vertices than it closes, so $|Z|\le2m$. A component
+  $K$ of $F_0-Z$ has at most one $F_0$-edge to $Z$ upwards, and at most
+  one downwards: if $x_1,x_2\in K$ had children $z_1\ne z_2$ in $Z$, then
+  neither $z_i$ is an ancestor of the other (the tree path between $x_1$
+  and $x_2$ lies in $K$), so $\mathrm{lca}(z_1,z_2)$ lies on that path and
+  in $K$, contradicting the closure. A component $T$ of $F-Z$ in a
+  component $C$ of $F$ is the union of $j$ components of $F_0-Z$ joined
+  by the $x$ extra edges inside $T$, so $j\le x+1$; if $x'$ extra edges
+  join $T$ to $Z$, then $x+x'\le r$. Hence $\att(T)\le j(q-1)\le
+  (r+1)(q-1)$ and $|E_F(T,Z)|\le 2j+x'\le2r+2$.
+\end{proof}
+
+\subsection{Witness sampling}
+
+\begin{lemma}[sampling]\label[lemma]{lem:sampling}
+  Let $A\subseteq V(H)$ and let $W_1,\dots,W_m\subseteq V(H)\setminus A$
+  be pairwise disjoint with $H[W_i]$ connected and $a_i=|E_H(W_i,A)|\ge
+  q$. Let $S\subseteq V(H)$, $J=\{i:W_i\cap S=\emptyset\}$ and
+  $b_i=|E_H(W_i,A\setminus S)|$. Then
+  \[\textstyle\sum_{i\in J}b_i\le |J|+|A\setminus S|+\ex(H-S),\]
+  and if $H-S\in\Pi_1$, then $\sum_{i\in J}b_i\le|J|+|A\setminus S|$. Let
+  $|S|\le k$ and let $\ell'=0$ if $H-S\in\Pi_1$ and $\ell'=\ex(H-S)$
+  otherwise. If $m>q(k+|A|+\ell')$, then choosing $i\in[m]$ and then an
+  edge of $E_H(W_i,A)$ uniformly at random gives an edge whose end in $A$
+  lies in $S$ with probability greater than $1-3/q$.
+\end{lemma}
+
+\begin{proof}
+  In $H-S$, take the sets $W_i$ ($i\in J$), which are still connected, and
+  $A\setminus S$, with the edges inside the $W_i$ and the edges of
+  $E_H(W_i,A\setminus S)$. Contract a spanning tree of each $W_i$ and
+  delete all loops. By \ref{f:del} and \ref{f:keep}, the result
+  $K$ is a multigraph with $|J|+|A\setminus S|$ vertices,
+  $\sum_{i\in J}b_i$ edges and $\ex(K)\le\ex(H-S)$, and $K\in\Pi_1$ if
+  $H-S\in\Pi_1$. \Cref{f:count} gives both inequalities. The witnesses
+  meeting $S$ are disjoint, so $m-|J|\le k$, and the sampled end lies
+  outside $S$ with probability at most
+  \[\frac{m-|J|}{m}+\frac1m\sum_{i\in J}\frac{b_i}{a_i}\le\frac km+
+  \frac{m+|A|+\ell'}{mq}<\frac2q+\frac1{q^{2}}<\frac3q.\qedhere\]
+\end{proof}
+
+\paragraph{The structural trial.} The input is $G$, a set $A_0$ with
+$|A_0|=k+1$ and $G-A_0\in\Pi_1$, and $q$. Keep $D\subseteq A_0$,
+initially empty, and write $H=G-D$, $A_D=A_0\setminus D$ and $\ell=k-|D|$;
+the graph $F=G-A_0$ does not change. Repeat:
+\begin{enumerate}[nosep]
+  \item if $\ell=0$, return $D$ if $H\in\Pi_1$ and fail otherwise;
+  \item apply \cref{lem:marking} to $(H,A_D)$ with $r=1$;
+  \item if $m>q(k+|A_D|)$, sample an edge as in \cref{lem:sampling}, add
+    its end in $A_D$ to $D$ and repeat;
+  \item otherwise return $(D,H,B,\ell)$ with $B=A_D\cup Z$.
+\end{enumerate}
+
+\begin{proposition}\label[proposition]{prop:pd-trial}
+  The trial runs in polynomial time. Every returned tuple has $|B|\le
+  7kq$, $H-B\in\Pi_1$, and $|E_H(T,B)|\le2q+2$ for every component $T$ of
+  $H-B$. For every solution $S_0$ of $G$ with $|S_0|\le k$, with
+  probability at least $e^{-6k/q}$ the trial returns a solution of size at
+  most $k$ or a tuple with $D\subseteq S_0$.
+\end{proposition}
+
+\begin{proof}
+  At the stop, $m\le q(2k+1)$, so $|B|\le k+1+2q(2k+1)\le7kq$, and the
+  attachment bound is \cref{lem:marking}(iii) with $r=1$. While $D\subseteq
+  S_0$, the set $S_0\setminus D$ is a solution of $H$ of size at most $k$,
+  so each sampled vertex lies in $S_0$ with probability at least $1-3/q$.
+  There are at most $k$ steps, and $(1-3/q)^{k}\ge e^{-6k/q}$. If $\ell$
+  reaches $0$ on this event, then $D=S_0$.
+\end{proof}
+
+\subsection{Shortening}
+
+Let $B\subseteq V(H)$ with $H-B\in\Pi_r$. The components of $H-B$ are
+\emph{outside components} and their edges to $B$ are \emph{attachment
+edges}. Apply exhaustively:
+\begin{enumerate}[label=(R\arabic*),nosep]
+  \item delete a vertex $v\notin B$ of degree at most one;
+  \item delete an outside component without attachment edges;
+  \item if $u\ne v$ are outside $B$, have degree exactly two, have no
+    loops and no neighbours in $B$, and are joined by exactly one edge,
+    contract that edge.
+\end{enumerate}
+Let $\hat H$ be the result; vertices keep their names.
+
+\begin{lemma}[shortening]\label[lemma]{lem:shortening}
+  Let $r\ge0$, $B\subseteq V(H)$ with $H-B\in\Pi_r$, and let $\hat H$ be
+  obtained by applying (R1)--(R3) exhaustively. Then:
+  \begin{enumerate}[label=(\alph*),nosep]
+    \item $\hat H-B\in\Pi_r$, and each outside component of $\hat H$ has
+      at most as many attachment edges as some outside component of $H$.
+    \item If $S\subseteq V(\hat H)$ and $\hat H-S\in\Pi_r$, then $H-S\in
+      \Pi_r$. If $H-B$ is a forest, then $\ex(H-S)=\ex(\hat H-S)$ for every
+      $S\subseteq V(\hat H)$.
+    \item For every $S\subseteq V(H)$ there is $\hat S\subseteq V(\hat H)$
+      with $|\hat S|\le|S|$ such that $\hat H-\hat S\in\Pi_r$ if $H-S\in
+      \Pi_r$, and $\ex(\hat H-\hat S)\le\ex(H-S)$.
+    \item An outside component of $\hat H$ with $p$ attachment edges and
+      excess $e$ has $p\ge1$ and at most $\max(1,4p+5e-5)$ vertices.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  It suffices to treat one application. For (R1), $H-S$ is $\hat H-S$
+  plus a vertex of degree at most one, and $\hat S=S\setminus\{v\}$ works.
+  For (R2), the deleted component $T$ lies in $\Pi_r$ (a tree if $H-B$ is a
+  forest) and is a component of $H$; take $\hat S=S\setminus V(T)$. For
+  (R3), let $w$ be the other neighbour of $v$; since $uv$ is a single
+  edge, $w\ne u$ and no loop arises. For (b): if $u,w\notin S$, then
+  $H-S$ is $\hat H-S$ with $uw$ subdivided; if $u\notin S\ni w$, it is
+  $\hat H-S$ plus a pendant vertex; if $u\in S$, it is $\hat H-S$ plus a
+  vertex of degree at most one. For (c): if $u,v\notin S$, take $\hat S=S$,
+  and $\hat H-S=(H-S)/uv$; if $v\in S$, take
+  $\hat S=S\setminus\{v\}\cup\{u\}$, and $\hat H-\hat S=H-(S\cup\{u\})$; if
+  $u\in S\not\ni v$, take $\hat S=S$, and $\hat H-S=(H-S)-v$. In every
+  case \ref{f:del} and \ref{f:keep} give the claims, and (a) holds since
+  contraction keeps excess and attachment edges are untouched.
+
+  For (d), let $T'$ have $n'\ge2$ vertices and let $P$ be its vertices
+  with a neighbour in $B$, so $|P|\le p$, and $p\ge1$ by (R2). Inside
+  $T'$, vertices outside $P$ have degree at least two by (R1), and
+  $\sum_{v}(d(v)-2)=2e-2$, so at most $2e-2+p$ vertices outside $P$ have
+  degree at least three. Let $R$ be $P$ together with them; $|R|\le
+  2p+2e-2$. The other vertices have degree two and no neighbour in $B$;
+  they have no loop and are not joined by a double edge (this would be a
+  whole component without attachments) or by a single edge (R3). So they
+  are pairwise non-adjacent, and suppressing them gives a connected
+  multigraph on $R$ with $|R|-1+e$ edges, each suppressed vertex on a
+  distinct edge. Hence $n'\le2|R|-1+e\le4p+5e-5$.
+\end{proof}
+
+For pseudoforests, \cref{prop:pd-trial} and (d) give outside
+components with at most $2q+2$ attachment edges and at most $8q+8$
+vertices and edges.
+
+\subsection{The hitting-set family}
+
+Let $r\ge1$ and $B\subseteq V(G)$ with $G-B\in\Pi_r$ (so the forest case
+$G-B\in\Pi_0$ is included). For an outside component $T$
+and $u\in B$ let $\mult(u,T)=|E_G(\{u\},T)|$ and $N_B(T)=\{u:\mult(u,T)
+\ge1\}$. A \emph{core edge} is an edge occurrence with both ends in $B$.
+Take a symbol $x_v$ for each $v\in B$, a flag $z_T$ for each outside
+component and a flag $a_e$ for each core edge, and let $\cF(G,B)$
+consist of
+\begin{enumerate}[label=(C\arabic*),nosep]
+  \item $\{x_u,x_v,z_T\}$ for distinct $u,v\in N_B(T)$;
+  \item $\{x_u,z_T\}$ for $u\in N_B(T)$ with $\mult(u,T)\ge2$ or
+    $\ex(T)\ge1$;
+  \item $\{x_u,x_v,a_e\}$ for a core edge $e=uv$ (and $\{x_u,a_e\}$ for a
+    loop).
+\end{enumerate}
+Every set has at most three elements and exactly one flag. For forests
+only the first condition in (C2) occurs; for pseudoforests the second
+excludes a component with a cycle hanging from a surviving vertex by a
+single edge. For $S\subseteq V(G)$ let $\alpha_T(S)=\sum_{u\in
+B\setminus S}\mult(u,T)$. Call $T$ \emph{hit} if it meets $S$, and
+\emph{active} if it does not and $\alpha_T(S)\ge2$, or $\ex(T)\ge1$ and
+$\alpha_T(S)\ge1$. Let
+\[X_S=\{x_v:v\in S\cap B\}\cup\{z_T:T\text{ hit or active}\}\cup
+\{a_e:e\text{ a core edge with no end in }S\}.\]
+
+\begin{lemma}[family]\label[lemma]{lem:family}
+  Let $r\ge1$, $B\subseteq V(G)$ with $G-B\in\Pi_r$, and let $X_S$ be as
+  above for every $S\subseteq V(G)$. Then:
+  \begin{enumerate}[label=(\alph*),nosep]
+    \item For every $S$, $X_S$ meets every set of $\cF(G,B)$. If $G-S\in
+      \Pi_r$, then $|X_S|\le|S|+r|B\setminus S|$ (this needs $r\ge1$). If $G-B$ is a forest, then
+      $|X_S|\le|S|+|B\setminus S|+\ex(G-S)$.
+    \item Let every set of $\cF'$ be a subset of a set of $\cF(G,B)$. Let
+      $G'$ consist of $B$, the outside components and core edges whose flags
+      occur in $\cF'$, and the attachment edges of these components; let $\cQ'$
+      be the sets of $\cF'$ without a flag, read as sets of vertices of $B$.
+      Then the number of components and core edges kept in $G'$, plus
+      $|\cQ'|$, is at most $|\cF'|$; and if $X_S$ meets every set of $\cF'$,
+      then $S'=S\cap V(G')$ meets every set of $\cQ'$ and $G'-S'$ is a
+      subgraph of $G-S$.
+    \item Suppose in addition that every set meeting all sets of $\cF'$
+      meets all sets of $\cF(G,B)$, and let $S'\subseteq V(G')$ meet every set
+      of $\cQ'$. If $G'-S'\in\Pi_r$, then $G-S'\in\Pi_r$. If $G-B$ is a
+      forest, then $\ex(G-S')=\ex(G'-S')$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  (a) If $T$ is not hit, a set of type (C1) not met through its symbols
+  gives $\alpha_T(S)\ge2$, and one of type (C2) gives $\alpha_T(S)\ge
+  \mult(u,T)$ with $\mult(u,T)\ge2$ or $\ex(T)\ge1$; either way $T$ is
+  active. Type (C3) is met by $a_e$. The symbols of $S\cap B$ and the
+  flags of hit components number at most $|S|$, as hit components are
+  disjoint. Let $t$ be the number of active components, $e_S$ the number
+  of core edges with no end in $S$ and $r_0=|B\setminus S|$. Contract a
+  spanning tree of each active component in the subgraph of $G-S$ formed
+  by $B\setminus S$ and the active components. The result $K$ has
+  $r_0+t$ vertices and at least $e_S+2t$ edges, since each active $T$
+  contributes $\alpha_T(S)$ attachment edges and $\ex(T)$ loops with sum
+  at least two. Every component of $K$ contains a vertex of $B\setminus
+  S$, so $c(K)\le r_0$. If $G-S\in\Pi_r$ then $K\in\Pi_r$ and
+  \ref{f:count} gives $e_S+2t\le r_0+t+(r-1)r_0$. If $G-B$ is a forest,
+  \ref{f:count} and $\ex(K)\le\ex(G-S)$ give $e_S+2t\le r_0+t+\ex(G-S)$.
+
+  (b) A set of $\cF'$ containing a given flag has no other flag, so
+  distinct flags get distinct sets outside $\cQ'$. A set of $\cQ'$ is met
+  by some $x_v\in X_S$ with $v\in S\cap B\subseteq S'$.
+
+  (c) Let $X$ consist of $x_v$ for $v\in S'\cap B$ and all flags occurring
+  in $\cF'$. It meets every set of $\cF'$, so every set of $\cF(G,B)$;
+  note that $|X|$ is not bounded. An omitted core edge has its flag
+  outside $X$, so by (C3) it has an end in $S'$. An omitted component
+  $T$ is disjoint from $S'$ and its flag is outside $X$, so by (C1) at most
+  one $u\in N_B(T)$ survives, and if it does then by (C2) $T$ is a tree
+  joined to the rest by a single edge. So $G-S'$ arises from $G'-S'$ by
+  adding trees with at most one edge to the rest, or whole components of
+  $G-B$, and \ref{f:keep} gives both claims.
+\end{proof}
+
+\subsection{Encoding pseudoforests}
+
+\begin{lemma}\label[lemma]{lem:orientation}
+  A multigraph is a pseudoforest if and only if its edges can be oriented
+  so that every vertex has out-degree at most one, a loop being an
+  out-edge of its vertex.
+\end{lemma}
+
+\begin{proof}
+  With such an orientation, each component $C$ has $|E(C)|\le|V(C)|$.
+  Conversely, orient a tree towards a root, and a unicyclic component
+  around its cycle and towards it elsewhere.
+\end{proof}
+
+\begin{lemma}\label[lemma]{lem:pd-cnf}
+  Given a multigraph $J$ and a family $\cQ$ of sets of at most two
+  vertices, one can build in polynomial time a set $\Gamma$ of clauses and
+  at-most-one constraints, with a variable $d_v$ for each vertex, at most
+  $3(|V(J)|+|E(J)|)$ variables and at most $8(|V(J)|+|E(J)|)+2|\cQ|$ literal
+  occurrences, such that the sets $\{v:d_v=1\}$ over the satisfying
+  assignments are exactly the sets $S$ that meet every set of $\cQ$ and
+  have $J-S\in\Pi_1$.
+\end{lemma}
+
+\begin{proof}
+  For each non-loop edge occurrence $e=uv$ add variables $t_{e,u},t_{e,v},
+  z_e$ and the clauses $d_u\vee d_v\vee z_e$ and $\neg z_e\vee t_{e,u}\vee
+  t_{e,v}$: a surviving edge is oriented out of an end. For each vertex
+  $v$, add the at-most-one constraint on the out-literals of $v$: the
+  $t_{e,v}$ and one copy of $\neg d_v$ per loop at $v$. Add
+  $\bigvee_{v\in Q}d_v$ for $Q\in\cQ$. A satisfying assignment orients
+  every edge of $J-S$ with out-degree at most one, so $J-S\in\Pi_1$ by
+  \cref{lem:orientation}; conversely an orientation of $J-S$ gives a
+  satisfying assignment.
+\end{proof}
+
+\subsection{Proof of the theorem}
+
+\begin{theorem}\label{thm:pd}
+  Pseudoforest Deletion has a randomized algorithm with one-sided error
+  running in time $2^{O(k/s(k)^{1/19})}|I|^{O(1)}=2^{O(k/(\log
+  k)^{1/38})}|I|^{O(1)}$.
+\end{theorem}
+
+\begin{proof}
+  Let $q$ be the largest power of two with $q\ge32$ and $q^{19}\le s(k)$,
+  or $q=32$ if there is none; let $\varepsilon=q^{-2}$,
+  $\Delta=6^{8}q^{16}$, $m^{*}=7kq+152\cdot6^{8}kq^{18}$ and
+  $n^{*}=3m^{*}+2\Delta\cdot8kq$. We give the compression
+  step of \cref{lem:itercomp}. Given $A_0$, run
+  $\tau=\lceil e^{6k/q}\ln(3n)\rceil$ independent trials, each as follows.
+
+  Run the structural trial; return $D$ if it returns a solution. Otherwise
+  shorten $H$ to $\hat H$, let $\cF=\cF(\hat H,B)$ and
+  $h=\ell+|B|\le8kq$, and run \cref{thm:sparsify}; discard every output
+  family with more than $\Delta h$ sets. For each remaining family $\cF_i$
+  form $(G_i,\cQ_i)$ as in \cref{lem:family}(b), build $\Gamma_i$ by
+  \cref{lem:pd-cnf}, and add new variables fixed to $0$ by unit clauses
+  up to $n^{*}$ variables in total; this leaves every number
+  $N_v(\Gamma_i)$ unchanged. Compute the numbers $N_j(\Gamma_i)$ of \cref{thm:ringcsp} for the
+  single linear form $\sum_vd_v$ ($b=W=1$). If $N_j(\Gamma_i)>0$ for some
+  $j\le\ell$, find a satisfying assignment with $\sum_vd_v=j$, let
+  $S_i=\{v:d_v=1\}$, and return $S_i\cup D$ after verifying that it is a
+  solution of $G$.
+
+  \emph{Sizes.} There are at most $2^{\varepsilon h}\le2^{8k/q}$ branches.
+  By \cref{lem:family}(b), $G_i$ keeps at most $\Delta h$ outside components
+  and core edges in total, each component contributing at most $19q$ to
+  $|V|+|E|$ after shortening, and $|\cQ_i|\le\Delta h$. So
+  $|V(G_i)|+|E(G_i)|\le m^{*}$, and $\Gamma_i$ has $n^{*}$ variables and at
+  most $8m^{*}+2\Delta h+n^{*}\le4n^{*}$ literal occurrences.
+
+  \emph{Correctness.} Only verified solutions are returned. If $S_0$ is a
+  solution, then with probability at least $e^{-6k/q}$ the trial returns a
+  solution or a tuple with $D\subseteq S_0$. In the latter case
+  $S_0\setminus D$ is a solution of $H$ of size at most $\ell$;
+  \cref{lem:shortening}(c) gives a solution $\hat S$ of $\hat H$; by
+  \cref{lem:family}(a), $X_{\hat S}$ meets $\cF$ and $|X_{\hat S}|\le h$;
+  by \ref{s:keep} it meets some $\cF_i$, which has at most $\Delta h$ sets
+  by \ref{s:freq} and is kept; and by \cref{lem:family}(b) and
+  \cref{lem:pd-cnf}, $\hat S\cap V(G_i)$ gives a satisfying assignment of
+  $\Gamma_i$ with $\sum_vd_v\le\ell$. Conversely, such an assignment gives
+  a solution of $G$ by \ref{s:sound}, \ref{s:sub}, \cref{lem:family}(c)
+  and \cref{lem:shortening}(b). So all $\tau$ trials fail with probability
+  at most $1/(3n)$.
+
+  \emph{Time.} Each trial makes at most $2^{8k/q}(n^{*}+1)$ calls to
+  \cref{thm:ringcsp}, each in time $2^{cn^{*}/s(n^{*})}|I|^{O(1)}$, which is at most
+  $2^{cn^{*}/s(k)}|I|^{O(1)}$ since $n^{*}\ge k$. The total is
+  $|I|^{O(1)}2^{17k/q+cn^{*}/s(k)}$ with $n^{*}=O(kq^{18})$. If $s(k)\ge32^{19}$ then
+  $q^{19}\le s(k)<(2q)^{19}$ and the exponent is $O(k/s(k)^{1/19})$;
+  otherwise $k/s(k)^{1/19}=\Omega(k)$.
+\end{proof}
+
+\section{Almost Forest Deletion}\label{sec:afd}
+
+Let $\kappa=k+\ell$. The algorithm follows \cref{sec:pd}, with two
+changes. First, instead of iterative compression, which would leave
+outside components with cycles, a forest modulator $A_0$ with at most
+$2\kappa$ vertices comes from the 2-approximation for Feedback Vertex
+Set. The structural trial,
+shortening and sparsification of \cref{sec:pd}, with forests in place
+of pseudoforests, then give $2^{O(\kappa/q)}$ branches with
+$O(\kappa q^{18})$ vertices and edges each, and in each branch the
+excess of the remaining graph equals its excess in $G$. Second, a
+global bound on the excess has no orientation encoding. Each branch is
+therefore decided by Cut\&Count: \cref{lem:markers} turns ``excess at
+most $j$'' into the existence of a marker set of prescribed size that
+meets every component, and \cref{lem:afd-count} counts these marker
+sets modulo $2$, by size and by an isolating weight, both as exponents
+of indeterminates in \cref{thm:ringcsp}.
+
+If $\ex(G)\le\ell$, output $\emptyset$; if $k\ge n$,
+output $V(G)$; if $k=0$, output NO. Afterwards $\kappa<2|I|$.
+
+\paragraph{Forest modulator.} A yes-instance has a feedback vertex set of
+size at most $\kappa$: add to a solution one end of each of $\ell$ edges
+whose removal leaves a forest. Put the vertices with loops into $A_0$,
+subdivide every edge of a parallel class in the rest, run the
+2-approximation of Bafna, Berman and Fujito \cite{BafnaBF99}, and
+replace each subdivision vertex by an end of its edge. If $|A_0|>2\kappa$,
+answer NO; if $|A_0|\le k$, output $A_0$. Otherwise $k<|A_0|\le2\kappa$ and
+$G-A_0$ is a forest.
+
+\paragraph{The structural trial} is as in \cref{sec:pd}, with
+\cref{lem:marking} at $r=0$, the threshold $m>q(k+|A_D|+\ell)$, and the
+test $\ex(H)\le\ell$ in step 1. As in \cref{prop:pd-trial}, using
+\cref{lem:sampling} with $\ell'=\ex(H-S)\le\ell$, every returned tuple has
+$|B|\le7q\kappa$, $H-B$ a forest and at most $q+1$ attachment edges per
+outside tree, and for every solution $S_0$ the trial returns a solution
+or a tuple with $D\subseteq S_0$ with probability at least $e^{-6k/q}$.
+After shortening (\cref{lem:shortening}(d) with $e=0$), each outside tree
+contributes at most $9q$ to $|V|+|E|$.
+
+\paragraph{Branches.} With $h=k'+|B|+\ell\le8q\kappa$, $\varepsilon=q^{-2}$
+and $\Delta=6^{8}q^{16}$, \cref{thm:sparsify} and \cref{lem:family}
+(forest case) give at most $2^{8\kappa/q}$ branches $(J_i,\cQ_i,k')$ with
+$|V(J_i)|+|E(J_i)|\le\sigma\kappa q^{18}$ for $\sigma=7+72\cdot6^{8}$,
+such that for every $S_i\subseteq V(J_i)$ meeting $\cQ_i$ we have
+$\ex(G-(S_i\cup D))=\ex(J_i-S_i)$, and some branch has a solution if
+$G$ has one containing $D$. The proof is that of \cref{thm:pd}, using
+the excess statements of \cref{lem:shortening,lem:family}; the
+equalities are what preserves the budget $\ell$.
+
+\subsection{Counting with a shifted equation}
+
+We use Cut\&Count \cite{CyganNPPRW22} with markers.
+
+\begin{lemma}\label[lemma]{lem:markers}
+  Let $H$ be a multigraph and $j\ge0$. The number of pairs $(M,c)$ with
+  $M\subseteq V(H)$, $c:V(H)\to\{0,1\}$ constant on every edge and equal to
+  $1$ on $M$, and $|M|+|E(H)|=|V(H)|+j$, is congruent modulo $2$ to the
+  number of sets $M$ of that size meeting every component of $H$. Such a
+  set exists if and only if $\ex(H)\le j\le|E(H)|$.
+\end{lemma}
+
+\begin{proof}
+  For fixed $M$ there are $2^{u}$ colourings, where $u$ is the number of
+  components missing $M$, which is odd exactly when $u=0$. A set meeting
+  every component of size $|V|-|E|+j=c(H)-\ex(H)+j$ exists exactly when
+  $c(H)\le c(H)-\ex(H)+j\le|V(H)|$.
+\end{proof}
+
+Fix a branch $(J,\cQ,k')$ with $V=V(J)$; every set of $\cQ$ has at most
+two vertices, since the sets of $\cF(G,B)$ have at most three elements,
+one of them a flag (\cref{lem:family}(b)). Call $(X,M)$ with $M\subseteq
+X\subseteq V$ \emph{admissible} if $|V\setminus X|\le k'$ and $V\setminus X$
+meets every set of $\cQ$, and let $F_j$ be the set of admissible pairs
+in which $M$ meets every component of $J[X]$ and $|M|+|E(J[X])|=|X|+j$.
+By \cref{lem:markers}, every $(X,M)\in F_j$ has $\ex(J[X])\le j$; and if
+the branch has a solution $S$, then $F_{j}\ne\emptyset$ for
+$j=\ex(J-S)\le\min(\ell,|E(J)|)$. Give every vertex two weights
+$w^{s}_v,w^{\mu}_v\in\{1,\dots,4|V|\}$ and let $w(X,M)=\sum_{v\in X}w^{s}_v+
+\sum_{v\in M}w^{\mu}_v$. Since $(X,M)\mapsto X\times\{s\}\cup M\times\{\mu\}$
+is injective, the isolation lemma \cite{MulmuleyVV87}, in the form of
+Ta-Shma \cite{TaShma15}, applies to each non-empty $F_j$: if the weights
+are independent and uniform, the minimum weight of a member of $F_j$ is
+attained by exactly one member with probability at least
+$(1-1/(4|V|))^{2|V|}\ge1/2$.
+
+\begin{lemma}\label[lemma]{lem:afd-count}
+  One can build in polynomial time a set $\Gamma$ of clauses on at most
+  $3(|V|+|E|)$ variables with at most $13(|V|+|E|)+2|\cQ|$ literal
+  occurrences, and three linear forms with coefficients in
+  $\{0,\dots,4|V|\}$, such that for all $j,t\ge0$ the number
+  $\sum_{a\ge|V|-k'}N_{(a,a+j,t)}(\Gamma)$ is congruent modulo $2$ to
+  $|\{(X,M)\in F_j:w(X,M)=t\}|$. If that number is odd, $2|V|$ further
+  calls to \cref{thm:ringcsp} produce a pair $(X,M)\in F_j$.
+\end{lemma}
+
+\begin{proof}
+  Use variables $s_v$ (survival), $\mu_v$ (marker) and $c_v$ (colour) for
+  each vertex, and $y_e\leftrightarrow s_u\wedge s_v$ for each non-loop
+  edge $e=uv$ ($y_e\leftrightarrow s_v$ for a loop), by three clauses. Add
+  $\mu_v\to s_v$, $c_v\to s_v$, $\mu_v\to c_v$, and
+  $y_e\to(c_u\leftrightarrow c_v)$; and the clause
+  $\bigvee_{v\in Q}\neg s_v$ for $Q\in\cQ$. The linear forms are
+  $\sum_vs_v$, $\sum_v\mu_v+\sum_ey_e$ and
+  $\sum_vw^{s}_vs_v+\sum_vw^{\mu}_v\mu_v$. Fix $s,\mu$, giving $(X,M)$. The
+  indicators $y_e$ are determined, the three forms take the values $|X|$,
+  $|M|+|E(J[X])|$ and $w(X,M)$, and the assignment extends exactly when
+  $V\setminus X$ meets every set of $\cQ$; the colourings are then
+  constant on the components of $J[X]$ and equal to $1$ on those meeting
+  $M$, so there are $2^{u(X,M)}$ extensions, where $u(X,M)$ is the number of
+  components missing $M$. The sum over $a=|X|\ge|V|-k'$ with second value
+  $a+j$ and third value $t$ therefore counts the admissible pairs of the
+  bin with multiplicity $2^{u(X,M)}$, and is congruent modulo $2$ to the
+  number of those with $u(X,M)=0$, which is the claimed set. If the number
+  is odd, fix $s_v,\mu_v$ one at a time by unit clauses, each time keeping
+  a restriction with an odd number (the two numbers sum to an odd number).
+  The final restriction gives $2^{u(X,M)}$, an odd number, so $u(X,M)=0$
+  and $(X,M)\in F_j$.
+\end{proof}
+
+\begin{theorem}\label{thm:afd}
+  Almost Forest Deletion has a randomized algorithm with one-sided error
+  running in time $2^{O(\kappa/s(\kappa)^{1/19})}|I|^{O(1)}=
+  2^{O(\kappa/(\log\kappa)^{1/38})}|I|^{O(1)}$, where $\kappa=k+\ell$.
+\end{theorem}
+
+\begin{proof}
+  Let $q$ be the largest power of two with $q\ge32$ and $q^{19}\le
+  s(\kappa)$, or $q=32$ if there is none, and let
+  $n^{*}=3\sigma\kappa q^{18}+2\cdot6^{8}q^{16}\cdot8q\kappa$. Run
+  $\lceil4e^{6k/q}\rceil$ trials. In each, compute the branches; for each
+  branch, draw the weights, build $\Gamma$ by \cref{lem:afd-count}, add
+  new variables fixed to $0$ by unit clauses up to $n^{*}$ variables in
+  total, which keeps every number $N_v(\Gamma)$, and compute all numbers $N_v(\Gamma)$ by
+  \cref{thm:ringcsp}. For the first pair $(j,t)$ with
+  $j\le\min(\ell,|E(J)|)$ whose number in \cref{lem:afd-count} is odd,
+  extract $(X,M)$, and return $(V\setminus X)\cup D$ after verifying it in
+  $G$.
+
+  Only verified solutions are returned. If $S_0$ is a solution, the trial
+  reaches a feasible branch with probability at least $e^{-6k/q}$, some
+  $F_{j}$ with $j\le\min(\ell,|E(J)|)$ is non-empty, and the weights
+  isolate its minimum with probability at least $1/2$; the bin of the
+  minimum then has an odd number. Hence the algorithm fails with
+  probability at most $(1-e^{-6k/q}/2)^{4e^{6k/q}}\le e^{-2}<1/3$. Each
+  $\Gamma$ has $n^{*}$ variables and at most $6n^{*}$ literal occurrences,
+  and the weights are at most $4|V|=|I|^{O(1)}$, so each call takes
+  $2^{cn^{*}/s(\kappa)}|I|^{O(1)}$ time. There are at most
+  $2^{8\kappa/q}$ branches per trial and $2|V|+1$ calls per branch, so the
+  total time is $|I|^{O(1)}2^{17\kappa/q+cn^{*}/s(\kappa)}$ with
+  $n^{*}=O(\kappa q^{18})$, and the choice of $q$ makes the exponent
+  $O(\kappa/s(\kappa)^{1/19})$ as in \cref{thm:pd}.
+\end{proof}
+
+\section{$r$-Path Vertex Cover}\label{sec:pvc}
+
+\begin{theorem}\label{thm:pvc}
+  $3$-Path Vertex Cover can be solved deterministically in polynomial
+  space and time $2^{O(k\lambda(k))}n^{O(1)}$.
+\end{theorem}
+
+\begin{proof}
+  Compute the kernel of Xiao and Kou \cite{XiaoK23}, an equivalent
+  instance $(G',k')$ with $k'\le k$ and at most $5k'$ vertices, or an
+  answer. Encode it by the 3-CNF formula with a variable $x_v$ per vertex
+  and a clause $x_u\vee x_v\vee x_w$ for every path $uvw$.
+  \Cref{thm:ringcsp}\ref{it:rc-cnf} with the linear form $\sum_vx_v$
+  computes the number of solutions of each size, and a solution of size at
+  most $k'$ is found by self-reduction.
+\end{proof}
+
+For $r\ge4$ no kernel with $O(k)$ vertices is known \cite{CervenyCS24},
+and we use the $d$-Hitting Set algorithm of Kundu et al.
+
+\begin{corollary}[of {\cite[Theorem~2.2]{Kundu2026aftereth}}]\label[corollary]{cor:rpvc}
+  For every fixed $r$, $r$-Path Vertex Cover can be solved
+  deterministically in time $2^{O_r(k\lambda(k)\log\log k)}n^{O(r)}$.
+\end{corollary}
+
+\begin{proof}
+  The paths on $r$ vertices form an $r$-uniform hypergraph computable in
+  $n^{O(r)}$ time, whose hitting sets of size at most $k$ are exactly the
+  solutions. Apply the deterministic $d$-Hitting Set algorithm of
+  \cite[Theorem~2.2 and Section~6.7]{Kundu2026aftereth} with $d=r$; with
+  \cref{thm:sat} it runs in time
+  $2^{O_d(k(\log\log k)^{2}/\sqrt{\log k})}|I|^{O(1)}$.
+\end{proof}
+
+\section{A barrier for the encoding step}\label{sec:barrier}
+
+The steps of \cref{sec:pd} hold for $\Pi_r$ with any $r\ge1$
+(\cref{lem:marking,lem:shortening,lem:family} are stated in that
+  generality; the proof of \cref{lem:sampling} gives $\sum_{i\in J}b_i\le
+  r(|J|+|A\setminus S|)$ and a success probability $1-(r+2)/q$; take
+$h=\ell+r|B|$ and $q\ge2r+4$), so $r$-Pseudoforest
+Deletion has a randomized compression into $2^{O(rk/q)}$ instances of size
+$O(r^{2}kq^{18})$. What is missing is an encoding of ``$J-S\in\Pi_r$''
+with $O(|V(J)|+|E(J)|)$ variables.
+
+A \emph{local scheme} consists of a set of labels per vertex and per edge,
+of bounded size, and constraints that each involve one vertex and its
+incident edges; the scheme accepts $J$ if the number $N(J)$ of valid
+labellings is non-zero, or non-zero modulo a prime $p$. Orientations
+(\cref{lem:orientation}) and the colourings of \cref{lem:afd-count} are
+such schemes; they are the parts of our formulas that certify
+membership of $J-S$, for a fixed $S$. A scheme is \emph{sound} for a
+class $\Pi$ if it accepts exactly the members of $\Pi$.
+
+\begin{proposition}\label[proposition]{prop:cover}
+  Let $p$ be a prime. A local scheme that is sound for a class $\Pi$
+  accepts every $p$-fold cyclic cover of every member of $\Pi$, so $\Pi$
+  is closed under $p$-fold cyclic covers. Forests and pseudoforests are
+  closed under them; for $r\ge2$ the class $\Pi_r$, cactus graphs and
+  graphs without even cycles are not.
+\end{proposition}
+
+\begin{proof}
+  Let $\tilde J\to J$ be a $p$-fold cyclic cover. The deck group $\mathbb Z_p$ acts on the valid labellings of $\tilde J$,
+  its fixed points are the pull-backs of valid labellings of $J$, and the
+  other orbits have size $p$. So $N(\tilde J)\equiv N(J)\pmod p$ and
+  $N(\tilde J)\ge N(J)$, and a scheme that accepts every member of a class
+  accepts their $p$-fold cyclic covers too. A sound scheme therefore
+  describes a class closed under such covers. Forests and pseudoforests
+  are closed (a cover of a tree is a disjoint union of trees, and a cover
+  of a unicyclic graph has components with one cycle each). The classes
+  $\Pi_r$ with $r\ge2$, cactus graphs and graphs without even cycles are
+  not: a connected cover of a graph of excess $r$ has excess $p(r-1)+1$, a
+  triangle has a connected double cover $C_6$, and two triangles sharing a
+  vertex have a connected double cover that is not a cactus.
+\end{proof}
+
+Encodings that are not local, such as ones carrying a global spanning
+structure, are not ruled out.
+
+\section{Conclusion}\label{sec:conclusion}
+
+We list open questions.
+\begin{itemize}[nosep]
+  \item Is there a deterministic algorithm for Feedback Vertex Set with
+    exponent $o(k)$? Each guess of \cref{thm:fvs} is solved in time
+    $2^{o(k)}n^{O(1)}$, so only the guessing stands in the way.
+  \item Are $r$-Pseudoforest Deletion for $r\ge2$, Cactus Vertex Deletion
+    and Even Cycle Transversal subexponential? The compression exists;
+    by \cref{prop:cover} the encoding must be non-local.
+  \item Does $r$-Path Vertex Cover for $r\ge4$ have a kernel with $O(k)$
+    vertices \cite{CervenyCS24}? With \cref{thm:ringcsp}\ref{it:rc-cnf} such a kernel would give
+    the exponent $O(k\lambda(k))$ of \cref{thm:pvc}.
+  \item The exponents of \cref{thm:pd,thm:afd} come from the frequency
+    bound \ref{s:freq}. Can Pseudoforest Deletion be solved with exponent
+    $O(k\lambda(k))$?
+\end{itemize}
+
+\section{Formalisation in Lean}\label{sec:lean}
+
+Every result of this paper except \cref{prop:cover} is formalised in
+Lean~4, including correctness, success probabilities and running times,
+with the cited results as hypotheses. The only other parts that are not
+formalised are the polynomial-space bounds of \cref{thm:fvs,thm:pvc},
+since the cost model measures time only, and the polynomial running
+times of the constructions in
+\cref{lem:marking,lem:shortening,lem:family,lem:pd-cnf,lem:afd-count},
+which are charged as polynomial bookkeeping where they are used.
+
+The repository \url{https://github.com/serggasp/subexp-forest-deletion}
+contains a formalisation in Lean~4 (v4.35.0, with Mathlib) of the
+correctness and running-time proofs of our algorithms; its
+\texttt{README.md} explains how to build it and maps every formalised
+result to its Lean declaration. The formalised results are
+\cref{lem:itercomp} (in the randomized form used by \cref{thm:pd}),
+\cref{thm:fvs},
+\cref{lem:marking,lem:sampling,prop:pd-trial,lem:shortening,lem:family,lem:orientation,lem:pd-cnf,lem:markers,lem:afd-count},
+the structural trial of \cref{sec:afd}, \cref{thm:pd,thm:afd,thm:pvc}, and
+\cref{cor:rpvc}. The isolation lemma is proved in Ta-Shma's form
+\cite{TaShma15}, and the bound $1/2$ of \cref{sec:afd} follows from it by
+Bernoulli's inequality.
+
+Running times are stated in the query cost model of the Algolean
+library \cite{Algolean}. Each cited algorithm is a query whose cost is
+the bound of its citation, and the polynomial bookkeeping of our
+algorithms is a query whose cost is a fixed polynomial in the input
+size; the other operations are free. Randomness is modelled by a random tape
+whose cells are independent and uniform, and the success probabilities
+are proved for the uniform distribution on tapes. The cited results
+(\cref{thm:ringcsp,thm:wuwang,thm:sparsify,thm:ccl}, the 2-approximation of
+  Bafna, Berman and Fujito \cite{BafnaBF99} and the $d$-Hitting Set
+algorithm used in \cref{cor:rpvc}) are hypotheses of the formal
+theorems, and for each formal theorem the development
+proves that its hypotheses can be satisfied; for \cref{thm:sparsify} this includes a
+formal proof of the existence of the families with the stated number and
+frequency, following the measure argument of
+\cite[Appendix~B]{Kundu2026aftereth}; the running time of the
+sparsification algorithm is a hypothesis. \Cref{thm:ringcsp} is proved
+in Lean in its own development \cite{Gaspers2026ringcsp}, in another
+Lean version and cost model, so it enters here as a hypothesis as well. The only axioms used are those of
+Lean's standard library and Mathlib (propositional extensionality,
+choice and quotient soundness).
+
+\section{AI disclosure}\label{sec:ai-disclosure}
+
+The results, proofs and text of this paper were generated by Anthropic's
+Claude (Opus 5.5, Fable 5.2, Sonnet 5.5, Haiku 5.5), in a research
+project directed and managed by the author.
+The author did not directly intend these results be generated; the goal was to
+explore problems that resist subexponential running times via the new \#3-SAT algorithms.
+
+The author's contributions were feedback on
+the research and on the paper, small text edits, and requests
+for changes. The proofs were also double-checked by independent AI referees. The Lean formalisation of
+\cref{sec:lean} was generated by Claude and its statements verified by independent agents. Each formal statement was
+also compared with the paper by an independent AI agent, and the proofs are checked by Lean.
+
+\section*{Acknowledgements}
+
+This research was partially funded by the Australian Government through
+the Australian Research Council (project DP210103849).
+
+\bibliographystyle{plainurl}
+\bibliography{references}
+
+\end{document}

@@ -2,7 +2,9 @@
 
 This repository is a Lean 4 formalisation of the algorithmic results of the
 manuscript *Subexponential Parameterized Algorithms for Pseudoforest Deletion
-and Almost Forest Deletion* by Serge Gaspers. It is laid out for
+and Almost Forest Deletion* by Serge Gaspers, which is included in
+[`paper/`](paper/) (`main.pdf`, with its LaTeX source `main.tex` and
+`references.bib`). It is laid out for
 [Palomar](https://palomar-registry.org/) following the official
 [PalomarTemplate](https://github.com/PalomarRegistry/PalomarTemplate), as
 three entries, one per Comparator configuration:
@@ -79,7 +81,7 @@ The cited algorithms are not axioms. Each compared theorem takes a query model
 
 * `CoreAdmissible` (Pseudoforest Deletion): the counting algorithm for sparse
   constraint systems by linear forms from the Ring CSP paper (Gaspers,
-  doi:10.5281/zenodo.25488230), and the sparsification theorem of Kundu,
+  arXiv:2612.34699), and the sparsification theorem of Kundu,
   Panolan, Saurabh, Xue and Zehavi (arXiv:2612.03668, Theorem 6.1 and
   Corollary 6.2), each correct and within its cited cost, and a polynomial
   `step`;
@@ -94,7 +96,12 @@ The cited algorithms are not axioms. Each compared theorem takes a query model
   algorithm of Kundu et al. (arXiv:2612.03668, Theorem 2.2).
 
 For each structure, a compared `*_exists` theorem shows that some query model
-satisfies it, so no theorem is vacuous. For the sparsification theorem this
+satisfies it, so the hypotheses are consistent and the correctness parts of
+the theorems are not vacuous. The witness models charge cost 0 for every
+query, so these theorems say nothing about whether the cited running times
+are achievable; the cost hypotheses are upper bounds taken from the cited
+papers. The time bounds still constrain our algorithms, because every
+expensive operation is a query to a cited algorithm or a charged step. For the sparsification theorem this
 includes a Lean proof that families with the stated number and frequency
 exist, following the measure argument of Appendix B of Kundu et al.; the
 running time of their algorithm stays a hypothesis. The Ring CSP counting
@@ -135,6 +142,8 @@ in Ta-Shma's form), not assumed.
   `Subdivide`, `Compress`, `Cost`, `CnfBasic`, `PvcEncode` and `PvcMain`.
   The proved results are in namespaces `Proved`; the table below maps the
   paper's labels to them.
+* `paper/`: the manuscript (PDF and LaTeX source). Build it with
+  `latexmk -pdf main.tex`.
 * `comparator-*.json`, `formalization.yaml`, `LICENSE` (Apache-2.0),
   `scripts/` and `docbuild/`, as in the template.
 
@@ -157,7 +166,7 @@ in Ta-Shma's form), not assumed.
 | Theorem `thm:afd` | `Proved.afd_correct_and_time` |
 | Theorem `thm:pvc` | `Proved.pvc_correct_and_time`, `Proved.pvcSearch_correct_and_time` |
 | Corollary `cor:rpvc` | `Proved.rpvc_correct_and_time` |
-| Hypotheses can be met | `Proved.admissible_exists`, `coreAdmissible_exists`, `afdAdmissible_exists`, `pvcAdmissible_exists`, `rpvcAdmissible_exists` |
+| Hypotheses are consistent (zero-cost witness models) | `Proved.admissible_exists`, `coreAdmissible_exists`, `afdAdmissible_exists`, `pvcAdmissible_exists`, `rpvcAdmissible_exists` |
 
 All names are in the namespace `SubexpDeletion`.
 
