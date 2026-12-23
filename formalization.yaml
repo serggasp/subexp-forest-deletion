@@ -97,9 +97,7 @@ sources:
     note: >-
       Cited result used by Feedback Vertex Set: an algorithm for minimum
       feedback vertex sets avoiding a given set, with exponent gWW. It enters
-      as the hypotheses ww_correct and ww_cost of Admissible. As its title
-      says, Wu and Wang prove it assuming Theorem D.1 of the OpenAI preprint
-      listed below; the manuscript uses it as an established result.
+      as the hypotheses ww_correct and ww_cost of Admissible.
     author_endorsement: not-contacted
   - title: "The Exponential Time Hypothesis Is False"
     authors:
@@ -111,8 +109,7 @@ sources:
       Preprint (revised 25 October 2026). With the next entry, the source of
       the d-CNF counting bound (manuscript thm:sat) behind the cost exponent
       satExp of the d-Hitting Set algorithm of Kundu et al., which enters as
-      the hypothesis hs_cost of RPVCAdmissible. Wu and Wang rely on its
-      Theorem D.1.
+      the hypothesis hs_cost of RPVCAdmissible.
     author_endorsement: not-contacted
   - title: "A 2^{o(n)} Time Algorithm for 3-SAT"
     authors:
@@ -281,8 +278,7 @@ review:
     compared with the manuscript by an independent Claude Opus agent, and the
     statements were approved by Serge Gaspers. The proofs are checked by the
     Lean kernel; Comparator replays them through Lean's kernel, NanoDa and
-    con-ron. The restated theorems of SubexpDeletion/Main.lean are new in
-    this repository and are reviewed by the author before submission.
+    con-ron.
 
 alignment:
   namespace: "SubexpDeletion.Main"
