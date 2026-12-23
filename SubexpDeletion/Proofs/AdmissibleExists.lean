@@ -1,7 +1,7 @@
 module
 
 -- Proof of `SubexpDeletion.admissible_exists` produced by claude-opus (fallback, compile round 1);
--- statement copied verbatim from the frozen source; checked by scripts/prover_loop.py.
+-- statement copied verbatim from the frozen source; checked by a proof-search script (prover_loop.py) of the original private research repository.
 -- 2026-11-30: the verbatim copy of FVS.lean's definitions (checked identical) was replaced
 -- by `import SubexpDeletion.FVS`, and the proof moved to `SubexpDeletion.Proved`, so that
 -- the default build can check it together with the other proofs. Proof text unchanged.

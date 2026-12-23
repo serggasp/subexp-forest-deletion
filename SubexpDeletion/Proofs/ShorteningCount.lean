@@ -1,7 +1,7 @@
 module
 
 -- Proof of `SubexpDeletion.shortening_count` produced by pythagoras-prover:4b (sample 1, repair round 0);
--- statement copied verbatim from the frozen source; checked by scripts/prover_loop.py.
+-- statement copied verbatim from the frozen source; checked by a proof-search script (prover_loop.py) of the original private research repository.
 public import SubexpDeletion.Basic
 
 @[expose] public section

@@ -96,7 +96,12 @@ The cited algorithms are not axioms. Each compared theorem takes a query model
   algorithm of Kundu et al. (arXiv:2612.03668, Theorem 2.2).
 
 For each structure, a compared `*_exists` theorem shows that some query model
-satisfies it, so no theorem is vacuous. For the sparsification theorem this
+satisfies it, so the hypotheses are consistent and the correctness parts of
+the theorems are not vacuous. The witness models charge cost 0 for every
+query, so these theorems say nothing about whether the cited running times
+are achievable; the cost hypotheses are upper bounds taken from the cited
+papers. The time bounds still constrain our algorithms, because every
+expensive operation is a query to a cited algorithm or a charged step. For the sparsification theorem this
 includes a Lean proof that families with the stated number and frequency
 exist, following the measure argument of Appendix B of Kundu et al.; the
 running time of their algorithm stays a hypothesis. The Ring CSP counting
@@ -161,7 +166,7 @@ in Ta-Shma's form), not assumed.
 | Theorem `thm:afd` | `Proved.afd_correct_and_time` |
 | Theorem `thm:pvc` | `Proved.pvc_correct_and_time`, `Proved.pvcSearch_correct_and_time` |
 | Corollary `cor:rpvc` | `Proved.rpvc_correct_and_time` |
-| Hypotheses can be met | `Proved.admissible_exists`, `coreAdmissible_exists`, `afdAdmissible_exists`, `pvcAdmissible_exists`, `rpvcAdmissible_exists` |
+| Hypotheses are consistent (zero-cost witness models) | `Proved.admissible_exists`, `coreAdmissible_exists`, `afdAdmissible_exists`, `pvcAdmissible_exists`, `rpvcAdmissible_exists` |
 
 All names are in the namespace `SubexpDeletion`.
 

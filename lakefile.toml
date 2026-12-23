@@ -9,12 +9,11 @@ name = "Algolean"
 git = "https://github.com/Shreyas4991/Algolean"
 rev = "990b18bd7346a99f953bca33525516258b839401"
 
-# Definitions and formal statements (proofs `sorry`), one file per paper result.
+# Definitions (SubexpDeletion/Defs.lean) and the per-result statement files.
 [[lean_lib]]
 name = "SubexpDeletion"
 
-# Every accepted proof. Kept apart from SubexpDeletion.Statements, whose theorem
-# names some Proofs/ files reuse.
+# Every accepted proof (SubexpDeletion/Proofs/).
 [[lean_lib]]
 name = "SubexpDeletionChecked"
 roots = ["SubexpDeletionChecked"]

@@ -46,7 +46,9 @@ sources:
       Every compared theorem formalises a result of this
       manuscript: thm:pd, thm:afd, thm:fvs, thm:pvc (decision and search) and
       cor:rpvc. The Lean development also formalises its supporting lemmas;
-      README.md maps paper labels to Lean declarations.
+      README.md maps paper labels to Lean declarations. The manuscript and
+      the formalisation were written together in the same research project;
+      the manuscript is the reference for the statements.
     author_endorsement: participated
   - title: "A Refutation of #ETH via Ring CSPs, and Its Algorithmic Consequences"
     authors:
@@ -95,7 +97,33 @@ sources:
     note: >-
       Cited result used by Feedback Vertex Set: an algorithm for minimum
       feedback vertex sets avoiding a given set, with exponent gWW. It enters
-      as the hypotheses ww_correct and ww_cost of Admissible.
+      as the hypotheses ww_correct and ww_cost of Admissible. As its title
+      says, Wu and Wang prove it assuming Theorem D.1 of the OpenAI preprint
+      listed below; the manuscript uses it as an established result.
+    author_endorsement: not-contacted
+  - title: "The Exponential Time Hypothesis Is False"
+    authors:
+      - "OpenAI"
+    type: paper
+    location: "https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf"
+    relationship: background
+    note: >-
+      Preprint (revised 25 October 2026). With the next entry, the source of
+      the d-CNF counting bound (manuscript thm:sat) behind the cost exponent
+      satExp of the d-Hitting Set algorithm of Kundu et al., which enters as
+      the hypothesis hs_cost of RPVCAdmissible. Wu and Wang rely on its
+      Theorem D.1.
+    author_endorsement: not-contacted
+  - title: "A 2^{o(n)} Time Algorithm for 3-SAT"
+    authors:
+      - "Claude (Anthropic)"
+    type: paper
+    id: "hexagon:2610.00577v1"
+    location: "https://hexagonmath.org/2610.00577v1"
+    relationship: background
+    note: >-
+      Hexagon preprint; with the previous entry, the source of the counting
+      bound behind satExp and hs_cost (manuscript thm:sat).
     author_endorsement: not-contacted
   - title: "On Feedback Vertex Set: New Measure and New Structures"
     authors:
@@ -186,8 +214,9 @@ automation:
       tool_setup: >-
         Formal statements were written by Claude agents and reviewed before
         any proof was attempted; proofs were written by Claude agents in
-        Claude Code sessions and by a proof-search loop (lean/scripts/prover_loop.py
-        in serggasp/randomized-mc) calling Claude Haiku first and Claude Opus as
+        Claude Code sessions and by a proof-search loop (scripts/prover_loop.py,
+        kept in a private research repository and not part of this
+        submission) calling Claude Haiku first and Claude Opus as
         a fallback, each candidate checked by the Lean compiler and an axiom
         check.
       cost:
@@ -228,12 +257,19 @@ fidelity:
     Almost Forest Deletion theorem drops the hypothesis IsolationLemma, which
     the development proves; and the theorems are in namespace
     SubexpDeletion.Main. Four proofs of index bounds inside definitions
-    (subdivide, project, IsRPath) were changed from omega to term proofs, so
+    (two in subdivide, one each in project and IsRPath) were changed
+    from omega to term proofs, so
     that the definitions do not depend on module-private auxiliary lemmas;
     the definitions compute the same values. Running times are in the query
     model described in scope, not in a Turing machine or RAM model. The
     constructions of the marking, shortening and family lemmas are specified
-    rather than implemented, as described in scope.
+    rather than implemented, as described in scope. The kernel hypothesis
+    CCLPre of Feedback Vertex Set omits the requirement k' >= 1 of the cited
+    kernel, so it also asks for a kernel when k = 0 (such instances are
+    decided in polynomial time by checking that G[U] is a forest), and the 3-Path Vertex
+    Cover kernel hypothesis bounds the kernel by 5k vertices in the input
+    parameter k rather than 5k' in the output parameter k' <= k, which is
+    weaker than the cited result.
 
 review:
   status: "author-verified statements; agent-reviewed"
@@ -256,7 +292,7 @@ alignment:
       module: "SubexpDeletion.Main"
       status: proved
       note: "Compared by comparator-pd.json against ChallengePD."
-    - source: "Hypotheses of thm:pd can be met"
+    - source: "Hypotheses of thm:pd are consistent (witness model with zero query costs)"
       lean: "SubexpDeletion.Main.coreAdmissible_exists"
       module: "SubexpDeletion.Main"
       status: proved
@@ -266,7 +302,7 @@ alignment:
       module: "SubexpDeletion.Main"
       status: proved
       note: "Compared by comparator-afd.json against ChallengeAFD."
-    - source: "Hypotheses of thm:afd can be met"
+    - source: "Hypotheses of thm:afd are consistent (witness model with zero query costs)"
       lean: "SubexpDeletion.Main.afdAdmissible_exists"
       module: "SubexpDeletion.Main"
       status: proved
@@ -276,7 +312,7 @@ alignment:
       module: "SubexpDeletion.Main"
       status: proved
       note: "Compared by comparator-fvs-pvc.json against ChallengeFVSPVC. Polynomial space is not formalised."
-    - source: "Hypotheses of thm:fvs can be met"
+    - source: "Hypotheses of thm:fvs are consistent (witness model with zero query costs)"
       lean: "SubexpDeletion.Main.admissible_exists"
       module: "SubexpDeletion.Main"
       status: proved
@@ -291,7 +327,7 @@ alignment:
       module: "SubexpDeletion.Main"
       status: proved
       note: "Compared by comparator-fvs-pvc.json."
-    - source: "Hypotheses of thm:pvc can be met"
+    - source: "Hypotheses of thm:pvc are consistent (witness model with zero query costs)"
       lean: "SubexpDeletion.Main.pvcAdmissible_exists"
       module: "SubexpDeletion.Main"
       status: proved
@@ -301,7 +337,7 @@ alignment:
       module: "SubexpDeletion.Main"
       status: proved
       note: "Compared by comparator-fvs-pvc.json."
-    - source: "Hypotheses of cor:rpvc can be met"
+    - source: "Hypotheses of cor:rpvc are consistent (witness model with zero query costs)"
       lean: "SubexpDeletion.Main.rpvcAdmissible_exists"
       module: "SubexpDeletion.Main"
       status: proved
